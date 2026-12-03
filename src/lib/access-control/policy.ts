@@ -141,6 +141,19 @@ export async function evaluateAccess(
   resource: ResourceSpec,
   session: UserSession | null | undefined
 ): Promise<AccessEvaluation> {
+  // Raj's Corner is a public site. Visibility metadata is retained only as
+  // editorial context for Capture; it must never block a visitor from reading
+  // a page, an entry, or its media.
+  void resource;
+  void session;
+  return {
+    allowed: true,
+    visibility: 'public',
+    reason: 'public',
+    allowRequests: true,
+  };
+
+  /*
   const normPath = normalizePath(resource.path);
   const storage = getStorage();
 
@@ -297,6 +310,7 @@ export async function evaluateAccess(
     reason: 'unauthorized_can_request',
     allowRequests,
   };
+  */
 }
 
 export async function filterVisibleEntries<T extends { id: string; data: { visibility?: Visibility; world?: string; type?: string; category?: string } }>(

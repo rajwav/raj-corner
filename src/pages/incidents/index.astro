@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import { analysisResources, contributors, incidentCategories, incidents, resources, sourceCollectionUrl } from '../../lib/postmortems';
+
+const counts = Object.fromEntries(incidentCategories.map(category => [category, incidents.filter(incident => incident.category === category).length]));
+const companies = new Set(incidents.map(incident => incident.company)).size;
+---
+<Base title="Incident Library · Raj's Corner">
+  <article class="incident-library">
+    <header class="incident-hero">
+      <p class="label">Systems notebook / public post-mortems</p>
+      <h1>Failures,<br /><em>carefully remembered.</em></h1>
+      <p class="lede">A searchable field library of public incident reports: what broke, where it spread, and the small details worth carrying into the next system.</p>
+      <div class="incident-facts" aria-label="Library summary">
+        <span><strong>{incidents.length}</strong> incident records</span>
+        <span><strong>{companies}</strong> organizations</span>
+        <span><strong>{incidentCategories.length}</strong> failure lenses</span>
+      </div>
+      <p class="source-note">Compiled from the supplied snapshot of <a href={sourceCollectionUrl} target="_blank" rel="noreferrer">danluu/post-mortems ↗</a>. The pasted source did not retain individual report URLs, so each record points back to the canonical collection rather than a guessed deep link.</p>
+    </header>
+
+    <section class="incident-tools" aria-label="Search and filter incidents">
+      <label class="incident-search"><span class="sr-only">Search companies, failures, and systems</span><input id="incident-search" type="search" placeholder="Search companies, failures, systems…" autocomplete="off" /></label>
+      <nav class="incident-filters" aria-label="Incident categories">
+        <button class="incident-filter is-active" type="button" data-category="all" aria-pressed="true">All <span>{incidents.length}</span></button>
+        {incidentCategories.map(category => <button class="incident-filter" type="button" data-category={category} aria-pressed="false">{category} <span>{counts[category]}</span></button>)}
+      </nav>
+      <p id="incident-result-count" class="incident-result-count" role="status" aria-live="polite">Showing all {incidents.length} incidents.</p>
+    </section>
+
+    <section class="incident-results" aria-label="Incident reports">
+      {incidentCategories.map(category => (
+        <section class="incident-category" data-category-section={category}>
+          <header><p class="label">Failure lens / {String(counts[category]).padStart(3, '0')} records</p><h2>{category}</h2></header>
+          <div class="incident-grid">
+            {incidents.filter(incident => incident.category === category).map(incident => (
+              <article class="incident-card" data-incident data-category={incident.category} data-search={(incident.company + ' ' + incident.summary + ' ' + incident.category).toLowerCase()}>
+                <p class="incident-company">{incident.company}</p>
+                <p class="incident-summary">{incident.summary}</p>
+                <a href={incident.sourceUrl} target="_blank" rel="noreferrer" class="incident-source">Open collection source <span aria-hidden="true">↗</span><span class="sr-only"> for {incident.company}</span></a>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p id="incident-empty" class="incident-empty" hidden>No incidents match that search. Try a company, system, or failure type.</p>
+    </section>
+
+    <section class="incident-appendix" aria-labelledby="incident-appendix-title">
+      <div><p class="label">Further reading</p><h2 id="incident-appendix-title">Keep following the threads.</h2></div>
+      <div class="appendix-lists">
+        <section><h3>Other collections</h3><ul>{resources.map(resource => <li>{resource}</li>)}</ul></section>
+        <section><h3>Analysis</h3><ul>{analysisResources.map(resource => <li>{resource}</li>)}</ul><p class="contributor-count"><strong>{contributors.length}</strong> named contributors in the supplied snapshot.</p><details><summary>View contributors</summary><p class="contributors">{contributors.join(' · ')}</p></details></section>
+      </div>
+    </section>
+  </article>
+
+  <script is:inline>
+    const search = document.getElementById('incident-search');
+    const filters = [...document.querySelectorAll('.incident-filter')];
+    const cards = [...document.querySelectorAll('[data-incident]')];
+    const sections = [...document.querySelectorAll('[data-category-section]')];
+    const resultCount = document.getElementById('incident-result-count');
+    const empty = document.getElementById('incident-empty');
+    let activeCategory = 'all';
+    function applyFilters() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        const show = (activeCategory === 'all' || card.dataset.category === activeCategory) && (!query || card.dataset.search.includes(query));
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      sections.forEach(section => { section.hidden = ![...section.querySelectorAll('[data-incident]')].some(card => !card.hidden); });
+      resultCount.textContent = String(visible) + ' incident' + (visible === 1 ? '' : 's') + ' found.';
+      empty.hidden = visible !== 0;
+    }
+    search.addEventListener('input', applyFilters);
+    filters.forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+      filters.forEach(filter => { const active = filter === button; filter.classList.toggle('is-active', active); filter.setAttribute('aria-pressed', String(active)); });
+      applyFilters();
+    }));
+  </script>
+</Base>

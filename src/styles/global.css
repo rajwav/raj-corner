@@ -85,6 +85,42 @@ footer {
   font-size: 10px;
   opacity: 0.75;
 }
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.incident-library{background:var(--paper)}
+.incident-hero{padding:clamp(72px,11vw,148px) clamp(24px,12vw,180px) 54px;background:radial-gradient(circle at 88% 22%,rgba(168,206,208,.75),transparent 21%),radial-gradient(circle at 72% 88%,rgba(216,220,112,.55),transparent 27%)}
+.incident-hero h1{max-width:850px}
+.incident-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:38px 0 18px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.incident-facts strong{font:600 25px/1 Fraunces,Georgia,serif;letter-spacing:-.04em;margin-right:5px}
+.source-note{max-width:740px;font-size:11px;line-height:1.7;opacity:.75}
+.source-note a{text-underline-offset:3px}
+.incident-tools{position:sticky;top:0;z-index:2;padding:22px clamp(24px,7vw,110px);border-block:1px solid var(--line);background:rgba(245,240,231,.95);backdrop-filter:blur(10px)}
+.incident-search input{width:min(100%,510px);padding:13px 15px;border:1px solid var(--ink);border-radius:0;background:#fff9;color:var(--ink);font:13px "DM Mono",monospace}
+.incident-search input:focus-visible,.incident-filter:focus-visible,.incident-source:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.incident-filters{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:2px}
+.incident-filter{flex:none;padding:8px 10px;border:1px solid var(--line);border-radius:100px;background:transparent;color:inherit;font:10px "DM Mono",monospace;cursor:pointer}
+.incident-filter span{opacity:.6}.incident-filter:hover,.incident-filter.is-active{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.incident-result-count{margin:13px 0 0;font-size:10px;opacity:.65}
+.incident-results{padding:70px clamp(24px,7vw,110px) 110px}
+.incident-category{margin-bottom:82px}
+.incident-category>header{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:25px;border-bottom:1px solid var(--line)}
+.incident-category h2,.incident-appendix h2{margin:0 0 12px;font-size:clamp(35px,4vw,61px)}
+.incident-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.incident-card{display:flex;flex-direction:column;min-height:245px;padding:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#faf6ee;transition:background .18s,transform .18s}
+.incident-card:hover{position:relative;z-index:1;background:#fff;transform:translateY(-3px);box-shadow:0 7px 0 var(--sky)}
+.incident-company{margin-bottom:13px;font:600 20px/1.05 Fraunces,Georgia,serif;letter-spacing:-.03em}
+.incident-summary{font-size:11px;line-height:1.65}
+.incident-source{margin-top:auto;padding-top:17px;font-size:10px;text-underline-offset:3px}
+.incident-empty{padding:40px;border:1px dashed var(--line)}
+.incident-appendix{display:grid;grid-template-columns:.75fr 1.25fr;gap:76px;padding:80px clamp(24px,12vw,180px);background:var(--night);color:var(--paper)}
+.appendix-lists{display:grid;grid-template-columns:1fr 1fr;gap:35px}
+.appendix-lists h3{font-size:26px;margin-bottom:16px}
+.appendix-lists ul{padding-left:18px;font-size:11px;line-height:1.7}
+.contributor-count{margin:24px 0 12px;font-size:11px}
+.contributors{font-size:10px;line-height:1.8;opacity:.75}
+.incident-appendix summary{cursor:pointer;font-size:11px;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:800px){.environmental-nav{align-items:flex-start}.environmental-nav .compass{flex-wrap:wrap;gap:9px 14px;justify-content:flex-end}.compass-label{display:none}.incident-grid{grid-template-columns:1fr 1fr}.incident-appendix{grid-template-columns:1fr;gap:34px}}
+@media (max-width:520px){.environmental-nav{padding:14px 18px}.environmental-nav .compass{font-size:8px}.account-area{display:none}.incident-hero{padding-top:70px}.incident-tools{padding-inline:20px}.incident-results{padding:48px 20px 70px}.incident-grid{grid-template-columns:1fr}.incident-card{min-height:0}.appendix-lists{grid-template-columns:1fr}}
 .hero {
   min-height: 690px;
   padding: clamp(90px, 13vw, 180px) clamp(24px, 13vw, 200px) 80px;

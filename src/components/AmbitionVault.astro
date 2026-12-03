@@ -1,0 +1,228 @@
+---
+import '../styles/ambition.css';
+export interface Props { seed: any }
+const { seed } = Astro.props;
+const totalGoals = seed.categories.reduce((sum: number, category: any) => sum + category.goals.length, 0);
+---
+<article class="vault" id="ambition-vault">
+  <div class="vault-noise" aria-hidden="true"></div>
+  <div class="vault-orbit vault-orbit-a" aria-hidden="true"></div>
+  <div class="vault-orbit vault-orbit-b" aria-hidden="true"></div>
+
+  <header class="vault-hero" id="overview">
+    <p class="vault-kicker"><span class="vault-live-dot"></span> Personal mission control / 2026—2028</p>
+    <div class="vault-hero-grid">
+      <div>
+        <h1><span>Building toward</span><strong>2028.</strong></h1>
+        <p class="vault-lede">Pitambar Panda’s operating system for deep work, difficult goals, and the work that compounds.</p>
+        <div class="vault-hero-actions">
+          <a class="vault-button vault-button-primary" href="#goals">Enter the vault <span>↓</span></a>
+          <button class="vault-button vault-button-quiet" type="button" id="vault-add-first">+ New goal</button>
+        </div>
+      </div>
+      <aside class="vault-score" aria-label="Overall goal progress">
+        <div class="vault-ring" id="vault-ring"><span id="vault-score">0</span><small>%</small></div>
+        <p>overall momentum</p>
+        <strong id="vault-complete">0 of {totalGoals} complete</strong>
+      </aside>
+    </div>
+    <div class="vault-countdown" aria-label="Countdown to 31 December 2027">
+      <span>Countdown to 2028</span>
+      <strong id="vault-days">—</strong>
+      <small>days to turn intent into evidence</small>
+    </div>
+  </header>
+
+  <nav class="vault-nav" aria-label="Ambition Vault sections">
+    <a href="#overview" class="is-current">Overview</a>
+    <a href="#goals">Goals</a>
+    <a href="#review">Weekly review</a>
+    <a href="#north-star">North star</a>
+    <button type="button" id="vault-motion" aria-pressed="false" title="Optional haptic feedback is off">Motion: calm</button>
+  </nav>
+
+  <section class="vault-controls vault-reveal" id="goals" aria-labelledby="vault-goals-title">
+    <div>
+      <p class="vault-kicker">The map</p>
+      <h2 id="vault-goals-title">Ambitions with<br /><em>traction.</em></h2>
+    </div>
+    <div class="vault-control-actions">
+      <label class="vault-search"><span class="sr-only">Search ambitions</span><input id="vault-search" type="search" placeholder="Search goals  /" autocomplete="off" /></label>
+      <button class="vault-icon-button" type="button" id="vault-export">Export</button>
+      <label class="vault-icon-button vault-import">Import<input id="vault-import" type="file" accept="application/json" hidden /></label>
+      <button class="vault-button vault-button-primary" type="button" id="vault-add-goal">+ New goal</button>
+    </div>
+  </section>
+
+  <section class="vault-categories vault-reveal" aria-label="Goal categories">
+    <div class="vault-category-tabs" id="vault-tabs"></div>
+    <p class="vault-result" id="vault-result" aria-live="polite"></p>
+  </section>
+
+  <section class="vault-goal-area vault-reveal">
+    <div class="vault-goal-grid" id="vault-goals"></div>
+    <p class="vault-empty" id="vault-empty" hidden>No goals match that search. Try a different term or create one.</p>
+  </section>
+
+  <section class="vault-review vault-reveal" id="review" aria-labelledby="vault-review-title">
+    <div class="vault-section-head">
+      <div><p class="vault-kicker">Weekly review</p><h2 id="vault-review-title">Measure the <em>inputs.</em></h2></div>
+      <p>Update the four numbers that matter this week. Small honest signals beat perfect dashboards.</p>
+    </div>
+    <div class="vault-metrics" id="vault-metrics"></div>
+  </section>
+
+  <section class="vault-north-star vault-reveal" id="north-star">
+    <p class="vault-kicker">North star</p>
+    <blockquote id="vault-north-star"></blockquote>
+    <p class="vault-north-note">A goal is not a cage. It is a direction you can return to.</p>
+  </section>
+
+  <footer class="vault-footer">
+    <span>Stored on this device.</span>
+    <button type="button" id="vault-reset">Restore original plan</button>
+  </footer>
+
+  <dialog class="vault-dialog" id="vault-dialog" aria-labelledby="vault-dialog-title">
+    <form method="dialog" id="vault-form">
+      <div class="vault-dialog-head"><div><p class="vault-kicker">Edit the map</p><h2 id="vault-dialog-title">New goal</h2></div><button class="vault-close" type="button" id="vault-close" aria-label="Close dialog">×</button></div>
+      <input type="hidden" name="id" />
+      <label>Title<input required name="title" placeholder="What are you building toward?" /></label>
+      <div class="vault-form-grid">
+        <label>Category<select name="category" id="vault-category-select"></select></label>
+        <label>Status<select name="status"><option>Not started</option><option>In progress</option><option>Done</option></select></label>
+        <label>Target<input name="target" placeholder="A measurable outcome" /></label>
+        <label>Current value<input name="current" placeholder="Where you are now" /></label>
+        <label>Deadline<input name="deadline" type="date" /></label>
+        <label>Progress <output id="vault-progress-output">0%</output><input name="progress" type="range" min="0" max="100" value="0" /></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="3" placeholder="Why this matters, constraints, or next move"></textarea></label>
+      <label>Sub-tasks <small>One per line</small><textarea name="tasks" rows="4" placeholder="First meaningful step"></textarea></label>
+      <div class="vault-dialog-actions"><button type="button" class="vault-danger" id="vault-delete" hidden>Delete</button><span></span><button type="button" class="vault-button vault-button-quiet" id="vault-cancel">Cancel</button><button class="vault-button vault-button-primary" value="default">Save goal</button></div>
+    </form>
+  </dialog>
+</article>
+
+<script is:inline define:vars={{ seed }}>
+  const STORAGE_KEY = 'rajs-corner-ambition-vault-v1';
+  const root = document.getElementById('ambition-vault');
+  const clone = value => JSON.parse(JSON.stringify(value));
+  let vault = clone(seed);
+  try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) vault = JSON.parse(saved); } catch (error) { console.warn('Could not restore Ambition Vault data.', error); }
+  let activeCategory = 'all';
+  let query = '';
+  let haptics = false;
+  let editingId = null;
+
+  const byId = id => vault.categories.flatMap(category => category.goals.map(goal => ({ category, goal }))).find(item => item.goal.id === id);
+  const allGoals = () => vault.categories.flatMap(category => category.goals.map(goal => ({ category, goal })));
+  const escape = value => String(value || '').replace(/[&<>"']/g, character => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[character]);
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+  const statusClass = status => status.toLowerCase().replace(/\s/g, '-');
+  const percent = value => Math.max(0, Math.min(100, Number(value) || 0));
+
+  function overall() {
+    const goals = allGoals();
+    return goals.length ? Math.round(goals.reduce((sum, item) => sum + percent(item.goal.progress), 0) / goals.length) : 0;
+  }
+
+  function countdown() {
+    const difference = new Date('2027-12-31T23:59:59').getTime() - Date.now();
+    document.getElementById('vault-days').textContent = String(Math.max(0, Math.ceil(difference / 86400000)));
+  }
+
+  function card(category, goal, index) {
+    const tasks = (goal.tasks || []).filter(Boolean);
+    return '<article class="vault-card" data-goal-id="' + escape(goal.id) + '" data-category="' + escape(category.id) + '">' +
+      '<div class="vault-card-glint"></div><div class="vault-card-top"><span class="vault-status ' + statusClass(goal.status) + '">' + escape(goal.status) + '</span>' +
+      '<div class="vault-order"><button type="button" data-move="-1" aria-label="Move ' + escape(goal.title) + ' up" ' + (index === 0 ? 'disabled' : '') + '>↑</button><button type="button" data-move="1" aria-label="Move ' + escape(goal.title) + ' down" ' + (index === category.goals.length - 1 ? 'disabled' : '') + '>↓</button></div></div>' +
+      '<button type="button" class="vault-card-edit" data-edit="' + escape(goal.id) + '"><h3>' + escape(goal.title) + '</h3><p>' + escape(goal.target) + '</p></button>' +
+      '<div class="vault-progress-row"><span>' + escape(goal.current || 'No baseline yet') + '</span><strong>' + percent(goal.progress) + '%</strong></div><div class="vault-progress-track"><i style="width:' + percent(goal.progress) + '%"></i></div>' +
+      '<details><summary>Open details <span>+</span></summary><div class="vault-details"><p>' + escape(goal.notes || 'Add a note for your future self.') + '</p>' +
+      (tasks.length ? '<ul>' + tasks.map(task => '<li>' + escape(task) + '</li>').join('') + '</ul>' : '<p class="vault-muted">Add sub-tasks to make the first move obvious.</p>') +
+      '<div class="vault-deadline"><span>Deadline</span><strong>' + (goal.deadline ? new Date(goal.deadline + 'T12:00:00').toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : 'Unscheduled') + '</strong></div>' +
+      '<button type="button" class="vault-mark-done" data-done="' + escape(goal.id) + '">' + (goal.status === 'Done' ? 'Reopen goal' : 'Mark complete') + '</button></div></details></article>';
+  }
+
+  function renderTabs() {
+    const all = allGoals().length;
+    const buttons = [{ id:'all', title:'All systems', count:all }].concat(vault.categories.map(category => ({ id:category.id, title:category.title, count:category.goals.length })));
+    document.getElementById('vault-tabs').innerHTML = buttons.map(item => '<button type="button" class="' + (activeCategory === item.id ? 'is-active' : '') + '" data-tab="' + item.id + '" aria-pressed="' + (activeCategory === item.id) + '">' + escape(item.title) + '<span>' + item.count + '</span></button>').join('');
+  }
+
+  function renderGoals() {
+    const matched = allGoals().filter(item => (activeCategory === 'all' || item.category.id === activeCategory) && (item.goal.title + ' ' + item.goal.target + ' ' + item.goal.notes + ' ' + item.category.title).toLowerCase().includes(query));
+    const grid = document.getElementById('vault-goals');
+    grid.innerHTML = matched.map(item => card(item.category, item.goal, item.category.goals.indexOf(item.goal))).join('');
+    document.getElementById('vault-empty').hidden = matched.length !== 0;
+    document.getElementById('vault-result').textContent = matched.length + ' goal' + (matched.length === 1 ? '' : 's') + ' in view';
+  }
+
+  function renderHero() {
+    const score = overall(), goals = allGoals(), complete = goals.filter(item => item.goal.status === 'Done').length;
+    document.getElementById('vault-score').textContent = score;
+    document.getElementById('vault-complete').textContent = complete + ' of ' + goals.length + ' complete';
+    document.getElementById('vault-ring').style.setProperty('--progress', score + '%');
+    document.getElementById('vault-north-star').textContent = '“' + vault.northStar + '”';
+  }
+
+  function renderMetrics() {
+    document.getElementById('vault-metrics').innerHTML = vault.weeklyMetrics.map(metric => {
+      const max = Math.max(1, ...metric.history, Number(metric.value) || 0);
+      const bars = metric.history.concat([Number(metric.value) || 0]).map(number => '<i style="height:' + Math.max(7, Math.round((number / max) * 100)) + '%"></i>').join('');
+      return '<article class="vault-metric"><div><p>' + escape(metric.label) + '</p><strong>' + escape(metric.value) + '</strong><span>' + escape(metric.unit) + ' this week</span></div><div class="vault-mini-chart" aria-label="' + escape(metric.label) + ' recent trend">' + bars + '</div><label class="sr-only" for="metric-' + escape(metric.id) + '">Update ' + escape(metric.label) + '</label><input id="metric-' + escape(metric.id) + '" data-metric="' + escape(metric.id) + '" type="number" min="0" value="' + escape(metric.value) + '" /></article>';
+    }).join('');
+  }
+
+  function render() { renderTabs(); renderGoals(); renderHero(); renderMetrics(); }
+
+  function openDialog(id) {
+    editingId = id || null;
+    const dialog = document.getElementById('vault-dialog'), form = document.getElementById('vault-form');
+    form.reset();
+    document.getElementById('vault-category-select').innerHTML = vault.categories.map(category => '<option value="' + category.id + '">' + escape(category.title) + '</option>').join('');
+    const item = id ? byId(id) : null;
+    document.getElementById('vault-dialog-title').textContent = item ? 'Edit goal' : 'New goal';
+    document.getElementById('vault-delete').hidden = !item;
+    if (item) {
+      form.elements.id.value = item.goal.id; form.elements.title.value = item.goal.title; form.elements.category.value = item.category.id; form.elements.status.value = item.goal.status;
+      form.elements.target.value = item.goal.target || ''; form.elements.current.value = item.goal.current || ''; form.elements.deadline.value = item.goal.deadline || ''; form.elements.progress.value = percent(item.goal.progress);
+      form.elements.notes.value = item.goal.notes || ''; form.elements.tasks.value = (item.goal.tasks || []).join('\n');
+    }
+    document.getElementById('vault-progress-output').textContent = form.elements.progress.value + '%';
+    dialog.showModal();
+  }
+
+  function closeDialog() { document.getElementById('vault-dialog').close(); }
+
+  root.addEventListener('click', event => {
+    const tab = event.target.closest('[data-tab]'); if (tab) { activeCategory = tab.dataset.tab; render(); return; }
+    const edit = event.target.closest('[data-edit]'); if (edit) { openDialog(edit.dataset.edit); return; }
+    const done = event.target.closest('[data-done]'); if (done) { const item = byId(done.dataset.done); item.goal.status = item.goal.status === 'Done' ? 'In progress' : 'Done'; item.goal.progress = item.goal.status === 'Done' ? 100 : Math.min(99, percent(item.goal.progress)); save(); if (haptics && navigator.vibrate) navigator.vibrate([12,20,24]); render(); return; }
+    const move = event.target.closest('[data-move]'); if (move) { const item = byId(move.closest('[data-goal-id]').dataset.goalId), list = item.category.goals, index = list.indexOf(item.goal), next = index + Number(move.dataset.move); if (list[next]) { [list[index], list[next]] = [list[next], list[index]]; save(); render(); } return; }
+  });
+
+  document.getElementById('vault-search').addEventListener('input', event => { query = event.target.value.toLowerCase().trim(); renderGoals(); });
+  document.getElementById('vault-add-goal').addEventListener('click', () => openDialog());
+  document.getElementById('vault-add-first').addEventListener('click', () => openDialog());
+  document.getElementById('vault-close').addEventListener('click', closeDialog);
+  document.getElementById('vault-cancel').addEventListener('click', closeDialog);
+  document.getElementById('vault-motion').addEventListener('click', event => { haptics = !haptics; event.currentTarget.setAttribute('aria-pressed', String(haptics)); event.currentTarget.textContent = haptics ? 'Motion: on' : 'Motion: calm'; });
+  document.getElementById('vault-form').elements.progress.addEventListener('input', event => document.getElementById('vault-progress-output').textContent = event.target.value + '%');
+  document.getElementById('vault-form').addEventListener('submit', event => {
+    event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form).entries()), targetCategory = vault.categories.find(category => category.id === data.category);
+    const goal = { id:data.id || 'goal-' + Date.now(), title:data.title, target:data.target, current:data.current, deadline:data.deadline, status:data.status, progress:Number(data.progress), notes:data.notes, tasks:String(data.tasks || '').split('\n').map(task => task.trim()).filter(Boolean) };
+    if (editingId) { const old = byId(editingId); const oldIndex = old.category.goals.indexOf(old.goal); old.category.goals.splice(oldIndex, 1); targetCategory.goals.splice(oldIndex, 0, goal); } else targetCategory.goals.push(goal);
+    save(); closeDialog(); render();
+  });
+  document.getElementById('vault-delete').addEventListener('click', () => { if (!editingId || !confirm('Delete this goal?')) return; const item = byId(editingId); item.category.goals.splice(item.category.goals.indexOf(item.goal), 1); save(); closeDialog(); render(); });
+  document.getElementById('vault-metrics').addEventListener('change', event => { const id = event.target.dataset.metric; if (!id) return; const metric = vault.weeklyMetrics.find(item => item.id === id); metric.value = Math.max(0, Number(event.target.value) || 0); save(); renderMetrics(); });
+  document.getElementById('vault-export').addEventListener('click', () => { const file = new Blob([JSON.stringify(vault, null, 2)], { type:'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = 'ambition-vault.json'; link.click(); URL.revokeObjectURL(link.href); });
+  document.getElementById('vault-import').addEventListener('change', event => { const file = event.target.files && event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const imported = JSON.parse(String(reader.result)); if (!Array.isArray(imported.categories)) throw new Error('Invalid file'); vault = imported; save(); activeCategory = 'all'; render(); } catch { alert('That JSON file does not look like an Ambition Vault export.'); } }; reader.readAsText(file); event.target.value = ''; });
+  document.getElementById('vault-reset').addEventListener('click', () => { if (confirm('Restore the original starter plan? Your local edits will be replaced.')) { vault = clone(seed); save(); activeCategory = 'all'; render(); } });
+  document.addEventListener('keydown', event => { if (event.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { event.preventDefault(); document.getElementById('vault-search').focus(); } if (event.key.toLowerCase() === 'n' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { event.preventDefault(); openDialog(); } });
+
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.vault-reveal').forEach(element => observer.observe(element));
+  countdown(); render();
+</script>

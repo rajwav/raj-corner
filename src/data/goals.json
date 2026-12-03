@@ -1,0 +1,84 @@
+{
+  "northStar": "Become exceptional at my work, build a globally influential technology company, and earn the freedom to choose the problems I solve.",
+  "deadline": "2027-12-31",
+  "categories": [
+    {
+      "id": "programming",
+      "title": "Programming",
+      "eyebrow": "Craft the technical edge",
+      "goals": [
+        {"id":"python","title":"Python foundations","target":"Write production-grade Python","current":"0 projects","deadline":"2026-06-30","status":"Not started","progress":0,"notes":"Build fluency through small tools, APIs, testing and data work.","tasks":["Complete one structured course","Ship 3 small utilities"]},
+        {"id":"dsa","title":"DSA in C++","target":"400 solved problems","current":"0 / 400","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Build patterns, not a streak. Review mistakes weekly.","tasks":["Arrays and strings","Trees and graphs","DP and contests"]},
+        {"id":"leetcode","title":"Competitive programming","target":"LeetCode rating 1800+","current":"Unrated","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"One contest rhythm and a written mistake log.","tasks":["Join weekly contests","Maintain review notebook"]},
+        {"id":"typescript","title":"TypeScript","target":"Ship a typed full-stack app","current":"0 apps","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Learn types through APIs, UI state and production tooling.","tasks":["Type system fundamentals","Build with Astro/React"]},
+        {"id":"rust","title":"Rust","target":"Build one reliable systems tool","current":"0 tools","deadline":"2028-06-30","status":"Not started","progress":0,"notes":"Begin after C++ and TypeScript are comfortably active.","tasks":["Ownership and borrowing","CLI or network tool"]},
+        {"id":"systems","title":"SQL, databases & system design","target":"Design and build scalable services","current":"Foundation pending","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Pair query practice with one end-to-end backend project.","tasks":["SQL practice","Database internals","System design case studies"]},
+        {"id":"security","title":"Security & the internet","target":"Understand web and network fundamentals","current":"Foundation pending","deadline":"2027-03-31","status":"Not started","progress":0,"notes":"Learn TCP/IP, HTTP, auth, threat modeling and secure coding.","tasks":["Networking basics","Web security labs"]},
+        {"id":"ai-engineering","title":"AI engineering","target":"Read, debug and evaluate AI code","current":"0 evaluations","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Learn RAG, MCP, evals and disciplined review of AI output.","tasks":["Build a RAG prototype","Build an MCP integration","Create an evaluation harness"]},
+        {"id":"certs","title":"Technical credentials","target":"2 meaningful certifications","current":"0 / 2","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Choose only certifications that reinforce projects and internships.","tasks":["Choose certification 1","Choose certification 2"]}
+      ]
+    },
+    {
+      "id": "gate",
+      "title": "GATE",
+      "eyebrow": "Rank among the sharpest",
+      "goals": [
+        {"id":"gate-air","title":"GATE 2028","target":"AIR under 100","current":"Preparation begins","deadline":"2028-02-15","status":"Not started","progress":0,"notes":"A long horizon: fundamentals, PYQs, mocks, and calm consistency.","tasks":["Map syllabus","Finish core subjects","Take timed mocks"]}
+      ]
+    },
+    {
+      "id": "athletics",
+      "title": "Athletics",
+      "eyebrow": "Build an engine",
+      "goals": [
+        {"id":"bench","title":"Bench press","target":"100 kg","current":"0 kg","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Progress safely with form, sleep and consistency.","tasks":["Establish baseline","Follow progressive overload"]},
+        {"id":"deadlift","title":"Deadlift","target":"160 kg","current":"0 kg","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Strength is a long game; technique comes first.","tasks":["Establish baseline","Build posterior chain"]},
+        {"id":"five-k","title":"5 km","target":"17–18 minutes (stretch)","current":"No baseline logged","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Use easy volume, threshold work and recovery.","tasks":["Run baseline 5 km","Build weekly volume","Race effort"]},
+        {"id":"ultra","title":"Ultra running","target":"Finish 50 km","current":"0 km long run","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"Earn the distance slowly; strength and fueling matter.","tasks":["Half marathon","Marathon","50 km plan"]},
+        {"id":"pushups","title":"Push-ups","target":"100 continuous","current":"0 reps","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Train quality repetitions and shoulder health.","tasks":["Set baseline","Build volume blocks"]},
+        {"id":"calisthenics","title":"Handstand & muscle-up","target":"Controlled handstand and strict muscle-up","current":"Foundation pending","deadline":"2028-06-30","status":"Not started","progress":0,"notes":"Develop mobility, pulling strength and patience.","tasks":["Wall handstand","Pull-up strength","False-grip transition"]},
+        {"id":"swimming","title":"Swimming","target":"Swim confidently and safely","current":"Not started","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Start with coaching and a safety-first routine.","tasks":["Find a coach","Learn freestyle basics"]}
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Skills",
+      "eyebrow": "Become articulate and curious",
+      "goals": [
+        {"id":"communication","title":"Communication","target":"Speak and write with clarity","current":"Practice pending","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Deliberate writing, feedback and public speaking.","tasks":["Weekly writing","Record practice talks"]},
+        {"id":"networking","title":"Professional network","target":"Build genuine relationships","current":"0 meaningful conversations","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Help first. Keep thoughtful follow-ups.","tasks":["Monthly outreach","Attend communities"]},
+        {"id":"guitar","title":"Guitar","target":"Play 10 songs confidently","current":"0 / 10 songs","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"A small creative practice that compounds.","tasks":["Learn chord changes","Build a 10-song set"]},
+        {"id":"languages","title":"Urdu, Sanskrit & French","target":"Conversational foundations","current":"0 languages active","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"One active language at a time; make it part of daily life.","tasks":["Choose first language","Daily listening habit"]},
+        {"id":"humanities","title":"History & psychology","target":"Build a durable reading practice","current":"0 reading notes","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Read broadly, take notes, discuss ideas.","tasks":["Curate reading list","Publish book notes"]}
+      ]
+    },
+    {
+      "id": "projects",
+      "title": "Projects / Startups",
+      "eyebrow": "Turn ability into impact",
+      "goals": [
+        {"id":"ai-project","title":"Signature AI project","target":"One excellent AI product","current":"Idea stage","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"A polished, useful project with real evaluation—not a demo.","tasks":["Choose user problem","Build v1","Run evaluations"]},
+        {"id":"fullstack","title":"Full-stack project","target":"One production-quality app","current":"0 apps","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Own design, frontend, backend, deployment and observability.","tasks":["Define scope","Ship MVP","Get feedback"]},
+        {"id":"real-users","title":"Real-user problems","target":"Solve 5–10 real problems","current":"0 / 5","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Talk to people before writing code. Measure whether it helped.","tasks":["Interview users","Ship small solutions","Collect outcomes"]},
+        {"id":"startups","title":"Startups","target":"Start and test ventures","current":"0 experiments","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"Build a habit of testing sharp problems with real users.","tasks":["Keep opportunity log","Run customer interviews"]},
+        {"id":"internships","title":"Internships","target":"Earn relevant experience","current":"Applications pending","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Portfolio, referrals and thoughtful applications.","tasks":["Portfolio refresh","Application cadence"]}
+      ]
+    },
+    {
+      "id": "life",
+      "title": "Life",
+      "eyebrow": "Create optionality",
+      "goals": [
+        {"id":"offer","title":"Career offer","target":"30 LPA+ (50 LPA stretch)","current":"Preparation pending","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Earn this through depth, evidence and real work.","tasks":["Build portfolio evidence","Prepare interviews"]},
+        {"id":"earnings","title":"Independent earnings","target":"₹1,00,000 from own work","current":"₹0 / ₹1,00,000","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Learn to create value people will pay for.","tasks":["Pick an offer","Find first customer"]},
+        {"id":"shipped","title":"Products shipped","target":"2 products","current":"0 / 2","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Done and used beats perfect and hidden.","tasks":["Ship product 1","Ship product 2"]}
+      ]
+    }
+  ],
+  "weeklyMetrics": [
+    {"id":"dsa","label":"DSA problems","unit":"problems","value":0,"history":[0,0,0,0]},
+    {"id":"build","label":"Build hours","unit":"hours","value":0,"history":[0,0,0,0]},
+    {"id":"gym","label":"Gym sessions","unit":"sessions","value":0,"history":[0,0,0,0]},
+    {"id":"outreach","label":"Outreach messages","unit":"messages","value":0,"history":[0,0,0,0]}
+  ]
+}
