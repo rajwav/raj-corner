@@ -1,22 +1,39 @@
 ---
 import '../styles/ambition.css';
-export interface Props { seed: any }
+import type { AmbitionVaultData } from '../lib/ambition';
+import { incidents, incidentCategories } from '../lib/postmortems';
+
+export interface Props {
+  seed: AmbitionVaultData;
+}
+
 const { seed } = Astro.props;
-const totalGoals = seed.categories.reduce((sum: number, category: any) => sum + category.goals.length, 0);
+const totalGoals = seed.categories.reduce((sum, category) => sum + category.goals.length, 0);
+const safeSeedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
+const incidentCount = incidents.length;
+const incidentBreakdown = incidentCategories.slice(0, 5).map(cat => ({
+  name: cat,
+  count: incidents.filter(item => item.category === cat).length,
+}));
 ---
+
 <article class="vault" id="ambition-vault">
   <div class="vault-noise" aria-hidden="true"></div>
   <div class="vault-orbit vault-orbit-a" aria-hidden="true"></div>
   <div class="vault-orbit vault-orbit-b" aria-hidden="true"></div>
+
+  <script type="application/json" id="vault-seed-data" set:html={safeSeedJson} />
 
   <header class="vault-hero" id="overview">
     <p class="vault-kicker"><span class="vault-live-dot"></span> Personal mission control / 2026—2028</p>
     <div class="vault-hero-grid">
       <div>
         <h1><span>Building toward</span><strong>2028.</strong></h1>
-        <p class="vault-lede">Pitambar Panda’s operating system for deep work, difficult goals, and the work that compounds.</p>
+        <p class="vault-lede">Pitambar Panda’s personalized operating system—unit-accurate baselines, pacing analysis, and measurable execution across every goal.</p>
         <div class="vault-hero-actions">
-          <a class="vault-button vault-button-primary" href="#goals">Enter the vault <span>↓</span></a>
+          <button class="vault-button vault-button-primary" type="button" id="st-hero-fullscreen">Open Fullscreen Skill Tree <span>⛶</span></button>
+          <a class="vault-button vault-button-quiet" href="#skill-tree">Jump to Skill Tree ↓</a>
+          <a class="vault-button vault-button-quiet" href="#goals">Goal Cards</a>
           <button class="vault-button vault-button-quiet" type="button" id="vault-add-first">+ New goal</button>
         </div>
       </div>
@@ -24,50 +41,240 @@ const totalGoals = seed.categories.reduce((sum: number, category: any) => sum + 
         <div class="vault-ring" id="vault-ring"><span id="vault-score">0</span><small>%</small></div>
         <p>overall momentum</p>
         <strong id="vault-complete">0 of {totalGoals} complete</strong>
+        <span class="vault-score-meta" id="vault-score-meta">0 active · 0 logged check-ins</span>
       </aside>
     </div>
     <div class="vault-countdown" aria-label="Countdown to 31 December 2027">
       <span>Countdown to 2028</span>
       <strong id="vault-days">—</strong>
       <small>days to turn intent into evidence</small>
+      <span class="vault-countdown-alerts" id="vault-alert-pill"></span>
     </div>
   </header>
 
   <nav class="vault-nav" aria-label="Ambition Vault sections">
     <a href="#overview" class="is-current">Overview</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#programming-lab">Programming Lab</a>
+    <a href="#skill-tree">Skill Tree</a>
     <a href="#goals">Goals</a>
     <a href="#review">Weekly review</a>
     <a href="#north-star">North star</a>
     <button type="button" id="vault-motion" aria-pressed="false" title="Optional haptic feedback is off">Motion: calm</button>
   </nav>
 
+  <section class="vault-analysis vault-reveal" id="analysis" aria-labelledby="vault-analysis-title">
+    <div class="vault-section-head">
+      <div>
+        <p class="vault-kicker">Vault intelligence</p>
+        <h2 id="vault-analysis-title">Signal, pacing &amp;<br /><em>next leverage.</em></h2>
+      </div>
+      <p>Calculated dynamically from real units, starting baselines, deadlines, and dependency links.</p>
+    </div>
+
+    <div class="vault-analysis-grid">
+      <div class="vault-panel-box">
+        <div class="vault-panel-head">
+          <h3>Category Traction</h3>
+          <span id="vault-active-summary">6 pillars</span>
+        </div>
+        <div class="vault-cat-bars" id="vault-cat-bars"></div>
+      </div>
+
+      <div class="vault-panel-box">
+        <div class="vault-panel-head">
+          <h3>Best Next Moves</h3>
+          <span id="vault-urgent-summary">Prioritized live</span>
+        </div>
+        <div class="vault-recs" id="vault-recs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vault-prog-lab vault-reveal" id="programming-lab" aria-labelledby="vault-prog-title">
+    <div class="vault-section-head">
+      <div>
+        <p class="vault-kicker">Engineering command deck</p>
+        <h2 id="vault-prog-title">Programming<br /><em>proof &amp; telemetry.</em></h2>
+      </div>
+      <div class="vault-prog-summary-pills" id="vault-prog-summary-pills"></div>
+    </div>
+
+    <div class="vault-prog-grid">
+      <div class="vault-panel-box">
+        <div class="vault-panel-head">
+          <h3>4 Engineering Tracks</h3>
+          <span id="vault-prog-verified">Proof-backed</span>
+        </div>
+        <div class="vault-track-list" id="vault-prog-tracks"></div>
+        <div class="vault-bottleneck-box" id="vault-prog-bottleneck"></div>
+
+        <div class="vault-incidents-bridge">
+          <div class="vault-bridge-head">
+            <span>Failure Engineering Study Bridge</span>
+            <a href="/incidents/">Explore {incidentCount} /incidents/ →</a>
+          </div>
+          <div class="vault-incident-chips">
+            {incidentBreakdown.map(cat => (
+              <a href="/incidents/" class="vault-inc-chip">{cat.name} <span>{cat.count}</span></a>
+            ))}
+          </div>
+          <form class="vault-incident-log-form" id="vault-log-incident-form">
+            <select name="goalId" aria-label="Target goal">
+              <option value="systems">Databases &amp; DistDB</option>
+              <option value="security">Security &amp; Network</option>
+              <option value="craft">Code Craft &amp; Debugging</option>
+            </select>
+            <input name="note" type="text" placeholder="Postmortem studied (e.g. Cloudflare BGP / Knight Capital)..." required />
+            <button type="submit" class="vault-quick-btn is-primary">+ Log study</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="vault-panel-box">
+        <div class="vault-panel-head">
+          <h3>DSA Pattern Matrix &amp; Upsolve</h3>
+          <span id="vault-dsa-head-count">0 / 450</span>
+        </div>
+
+        <div class="vault-dsa-diff-strip" id="vault-dsa-diff"></div>
+        <div class="vault-dsa-patterns" id="vault-dsa-patterns"></div>
+
+        <form class="vault-dsa-log-form" id="vault-dsa-log-form">
+          <div class="vault-dsa-form-row">
+            <input type="number" name="count" min="1" max="50" value="1" aria-label="Problem count" title="Count" />
+            <select name="patternId" aria-label="Pattern bucket">
+              <option value="arrays">Arrays / 2-Ptr / BS</option>
+              <option value="trees">Trees / Backtracking</option>
+              <option value="graphs">Graphs / DSU / Greedy</option>
+              <option value="dp">DP / Bitmask / Timed</option>
+            </select>
+            <select name="difficulty" aria-label="Difficulty">
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="easy">Easy</option>
+            </select>
+          </div>
+          <div class="vault-dsa-form-row">
+            <input type="text" name="problemName" placeholder="Problem / pattern cue (optional, required for Upsolve)" />
+            <button type="submit" class="vault-quick-btn is-primary">Log solve</button>
+          </div>
+          <div class="vault-dsa-toggles">
+            <label><input type="checkbox" name="needsUpsolve" /> Queue 7-day upsolve</label>
+            <label><input type="checkbox" name="syncWeekly" checked /> Also +Weekly DSA</label>
+          </div>
+        </form>
+
+        <div class="vault-upsolve-box">
+          <div class="vault-bridge-head">
+            <span>Upsolve / Mistake Queue</span>
+            <small id="vault-upsolve-count">0 queued</small>
+          </div>
+          <div class="vault-upsolve-list" id="vault-upsolve-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vault-panel-box vault-sync-box">
+      <div class="vault-sync-head">
+        <div>
+          <h3>Live GitHub &amp; LeetCode Telemetry</h3>
+          <p id="vault-sync-status">Pull real solved counts, contest rating &amp; public repositories into Ambition (optional).</p>
+        </div>
+        <form class="vault-sync-form" id="vault-sync-form">
+          <input type="text" name="githubHandle" id="vault-gh-input" placeholder="GitHub username" aria-label="GitHub username" />
+          <input type="text" name="leetcodeHandle" id="vault-lc-input" placeholder="LeetCode username" aria-label="LeetCode username" />
+          <button type="submit" class="vault-quick-btn is-primary" id="vault-sync-btn">Sync live</button>
+        </form>
+      </div>
+      <div class="vault-sync-results" id="vault-sync-results"></div>
+    </div>
+  </section>
+
+  <section class="skilltree-section" id="skill-tree" aria-labelledby="skilltree-heading">
+    <div class="vault-section-head">
+      <div>
+        <p class="vault-kicker">Interactive mastery graph · 29 nodes · 500+ micro-skills</p>
+        <h2 id="skilltree-heading">Connected Skill Tree<br /><em>&amp; weekly checklist.</em></h2>
+      </div>
+      <div class="skilltree-stats-bar" id="skilltree-stats-bar">
+        <span><b id="st-stat-checked">0 / 0</b> skills ticked</span>
+        <span class="is-weekly"><b id="st-stat-weekly">0</b> done this week</span>
+        <span><b id="st-stat-xp">0 XP</b> · <b id="st-stat-mastered">0/29</b> mastered</span>
+      </div>
+    </div>
+
+    <div class="skilltree-toolbar">
+      <div class="skilltree-branch-tabs" id="skilltree-branch-tabs">
+        <button type="button" class="is-active" data-st-branch="all">All 29 Nodes</button>
+        <button type="button" data-st-branch="programming">Programming</button>
+        <button type="button" data-st-branch="gate">GATE 2028</button>
+        <button type="button" data-st-branch="athletics">Athletics</button>
+        <button type="button" data-st-branch="skills">Skills</button>
+        <button type="button" data-st-branch="projects">Projects</button>
+        <button type="button" data-st-branch="life">Life</button>
+      </div>
+      <div class="skilltree-zoom-controls">
+        <button type="button" id="st-zoom-out" title="Zoom out" aria-label="Zoom out canvas">−</button>
+        <span id="st-zoom-label">65%</span>
+        <button type="button" id="st-zoom-in" title="Zoom in" aria-label="Zoom in canvas">+</button>
+        <button type="button" id="st-zoom-fit">Fit graph</button>
+        <button type="button" id="st-fullscreen-btn" class="is-fs-btn" aria-pressed="false" title="Toggle fullscreen (F)">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="skilltree-workspace">
+      <div class="skilltree-viewport" id="skilltree-viewport" tabindex="0" aria-label="Interactive Skill Tree Canvas (drag to pan, click node for detailed checklist)">
+        <div class="skilltree-world" id="skilltree-world"></div>
+        <div class="skilltree-hint">Drag canvas to pan · Click any node to open weekly checklists</div>
+      </div>
+      <aside class="skilltree-inspector" id="skilltree-inspector" aria-label="Selected skill node checklist"></aside>
+    </div>
+  </section>
+
   <section class="vault-controls vault-reveal" id="goals" aria-labelledby="vault-goals-title">
     <div>
       <p class="vault-kicker">The map</p>
-      <h2 id="vault-goals-title">Ambitions with<br /><em>traction.</em></h2>
+      <h2 id="vault-goals-title">Ambitions with<br /><em>real metrics.</em></h2>
     </div>
     <div class="vault-control-actions">
       <label class="vault-search"><span class="sr-only">Search ambitions</span><input id="vault-search" type="search" placeholder="Search goals  /" autocomplete="off" /></label>
+      <label class="vault-sort-label">
+        <span class="sr-only">Sort goals</span>
+        <select id="vault-sort" class="vault-select-control">
+          <option value="order">Sort: Map order</option>
+          <option value="progress">Sort: Most progress</option>
+          <option value="deadline">Sort: Nearest deadline</option>
+          <option value="leverage">Sort: Highest leverage</option>
+        </select>
+      </label>
       <button class="vault-icon-button" type="button" id="vault-export">Export</button>
       <label class="vault-icon-button vault-import">Import<input id="vault-import" type="file" accept="application/json" hidden /></label>
       <button class="vault-button vault-button-primary" type="button" id="vault-add-goal">+ New goal</button>
     </div>
   </section>
 
-  <section class="vault-categories vault-reveal" aria-label="Goal categories">
+  <section class="vault-categories vault-reveal" aria-label="Goal filters">
     <div class="vault-category-tabs" id="vault-tabs"></div>
+    <div class="vault-focus-pills" id="vault-focus-pills"></div>
     <p class="vault-result" id="vault-result" aria-live="polite"></p>
   </section>
 
   <section class="vault-goal-area vault-reveal">
     <div class="vault-goal-grid" id="vault-goals"></div>
-    <p class="vault-empty" id="vault-empty" hidden>No goals match that search. Try a different term or create one.</p>
+    <p class="vault-empty" id="vault-empty" hidden>No goals match those filters. Try clearing search/filter or create a new goal.</p>
   </section>
 
   <section class="vault-review vault-reveal" id="review" aria-labelledby="vault-review-title">
     <div class="vault-section-head">
       <div><p class="vault-kicker">Weekly review</p><h2 id="vault-review-title">Measure the <em>inputs.</em></h2></div>
-      <p>Update the four numbers that matter this week. Small honest signals beat perfect dashboards.</p>
+      <div class="vault-review-right">
+        <p>Log weekly effort that feeds Programming, Projects, Athletics, and Skills. Roll the week when Sunday wraps.</p>
+        <div class="vault-review-actions">
+          <span class="vault-weekly-score" id="vault-weekly-score">0% of weekly targets</span>
+          <button type="button" class="vault-icon-button" id="vault-commit-week">Commit week →</button>
+        </div>
+      </div>
     </div>
     <div class="vault-metrics" id="vault-metrics"></div>
   </section>
@@ -75,154 +282,2834 @@ const totalGoals = seed.categories.reduce((sum: number, category: any) => sum + 
   <section class="vault-north-star vault-reveal" id="north-star">
     <p class="vault-kicker">North star</p>
     <blockquote id="vault-north-star"></blockquote>
-    <p class="vault-north-note">A goal is not a cage. It is a direction you can return to.</p>
+    <p class="vault-north-note">A goal is not a cage. It is a measurable direction you can return to.</p>
   </section>
 
   <footer class="vault-footer">
-    <span>Stored on this device.</span>
-    <button type="button" id="vault-reset">Restore original plan</button>
+    <span>Stored locally in your browser · Export JSON to sync across devices.</span>
+    <button type="button" id="vault-reset">Restore personalized plan</button>
   </footer>
 
   <dialog class="vault-dialog" id="vault-dialog" aria-labelledby="vault-dialog-title">
     <form method="dialog" id="vault-form">
-      <div class="vault-dialog-head"><div><p class="vault-kicker">Edit the map</p><h2 id="vault-dialog-title">New goal</h2></div><button class="vault-close" type="button" id="vault-close" aria-label="Close dialog">×</button></div>
+      <div class="vault-dialog-head">
+        <div>
+          <p class="vault-kicker">Custom goal schema</p>
+          <h2 id="vault-dialog-title">New goal</h2>
+        </div>
+        <button class="vault-close" type="button" id="vault-close" aria-label="Close dialog">×</button>
+      </div>
       <input type="hidden" name="id" />
+
       <label>Title<input required name="title" placeholder="What are you building toward?" /></label>
+
       <div class="vault-form-grid">
         <label>Category<select name="category" id="vault-category-select"></select></label>
+        <label>Tracking model
+          <select name="trackingMode" id="vault-mode-select">
+            <option value="counter">Counter (0 → Target)</option>
+            <option value="benchmark">PR / Higher wins (kg, km)</option>
+            <option value="time_lower">Time PR / Lower wins (MM:SS)</option>
+            <option value="currency">Currency / Revenue (₹)</option>
+            <option value="rating">Rating Ladder</option>
+            <option value="milestones">Stage / Milestone Checklist</option>
+            <option value="composite">Composite (Milestones + Score)</option>
+          </select>
+        </label>
         <label>Status<select name="status"><option>Not started</option><option>In progress</option><option>Done</option></select></label>
-        <label>Target<input name="target" placeholder="A measurable outcome" /></label>
-        <label>Current value<input name="current" placeholder="Where you are now" /></label>
-        <label>Deadline<input name="deadline" type="date" /></label>
-        <label>Progress <output id="vault-progress-output">0%</output><input name="progress" type="range" min="0" max="100" value="0" /></label>
+        <label>Priority
+          <select name="priority">
+            <option value="core">Core</option>
+            <option value="high">High</option>
+            <option value="stretch">Stretch</option>
+          </select>
+        </label>
       </div>
-      <label>Notes<textarea name="notes" rows="3" placeholder="Why this matters, constraints, or next move"></textarea></label>
-      <label>Sub-tasks <small>One per line</small><textarea name="tasks" rows="4" placeholder="First meaningful step"></textarea></label>
-      <div class="vault-dialog-actions"><button type="button" class="vault-danger" id="vault-delete" hidden>Delete</button><span></span><button type="button" class="vault-button vault-button-quiet" id="vault-cancel">Cancel</button><button class="vault-button vault-button-primary" value="default">Save goal</button></div>
+
+      <div class="vault-form-grid">
+        <label>Baseline value <small>(optional, e.g. 75 or 23:45)</small><input name="baselineInput" placeholder="0 or starting PR" /></label>
+        <label>Current value <small>(number or MM:SS)</small><input name="currentInput" placeholder="e.g. 80 or 22:30" /></label>
+        <label>Target value <small>(number or MM:SS)</small><input name="targetInput" placeholder="e.g. 100 or 18:00" /></label>
+        <label>Unit <small>(e.g. kg, problems, ₹, songs)</small><input name="unit" placeholder="problems / kg / time" /></label>
+      </div>
+
+      <div class="vault-form-grid">
+        <label>Target description<input name="target" placeholder="Readable target statement" /></label>
+        <label>Deadline<input name="deadline" type="date" /></label>
+      </div>
+
+      <div id="vault-dsa-customizer" class="vault-dsa-customizer" hidden>
+        <p class="vault-kicker">DSA &amp; Contest Customization</p>
+        <div class="vault-form-grid-3">
+          <label>Easy solved<input name="dsaEasy" type="number" min="0" /></label>
+          <label>Medium solved<input name="dsaMedium" type="number" min="0" /></label>
+          <label>Hard solved<input name="dsaHard" type="number" min="0" /></label>
+        </div>
+        <div class="vault-form-grid-3">
+          <label>Contest rating<input name="contestRating" type="number" min="0" max="3800" /></label>
+          <label>Target rating<input name="contestTarget" type="number" min="800" max="3800" /></label>
+          <label>Contests count<input name="contestsCompleted" type="number" min="0" /></label>
+        </div>
+        <label>
+          Pattern buckets <small>(One per line: Name | done / target — edit freely!)</small>
+          <textarea name="dsaPatternsText" rows="4" placeholder="Arrays / 2-Ptr / BS | 26 / 110&#10;Trees / Graphs | 0 / 150"></textarea>
+        </label>
+        <label class="vault-dsa-sync-check">
+          <input type="checkbox" name="syncTotalFromEmh" checked />
+          Sync total solved count from Easy + Medium + Hard
+        </label>
+      </div>
+
+      <div id="vault-systems-customizer" class="vault-dsa-customizer" hidden>
+        <p class="vault-kicker">Systems Builds &amp; Linux Labs Customization</p>
+        <div class="vault-form-grid">
+          <label>Primary stack<input name="sysStack" placeholder="C++20 &amp; Rust" /></label>
+          <label>Best benchmark metric<input name="sysPeakMetric" placeholder="e.g. 52k req/s · 0 ASan leaks" /></label>
+        </div>
+        <div class="vault-form-grid-3">
+          <label>Builds target<input name="sysBuildsTarget" type="number" min="1" max="20" /></label>
+          <label>OS Labs done<input name="sysLabsDone" type="number" min="0" /></label>
+          <label>OS Labs target<input name="sysLabsTarget" type="number" min="1" /></label>
+        </div>
+        <label>Tooling focus tags <small>(Comma-separated)</small><input name="sysFocusTools" placeholder="POSIX / epoll, ASan / Valgrind, perf / Flamegraphs, Tokio Async" /></label>
+        <label>
+          From-scratch builds <small>(One per line: Name | Stack | planned/building/shipped | Benchmark)</small>
+          <textarea name="sysBuildsText" rows="4" placeholder="Unix Shell | C / C++20 | building | 0 ASan leaks&#10;Async TCP Proxy | Rust / Tokio | planned | Target: 50k req/s"></textarea>
+        </label>
+      </div>
+
+      <div id="vault-distsys-customizer" class="vault-dsa-customizer" hidden>
+        <p class="vault-kicker">Databases, Distributed Systems &amp; Incidents Customization</p>
+        <div class="vault-form-grid-3">
+          <label>Incidents studied<input name="distPmDone" type="number" min="0" /></label>
+          <label>Incidents target<input name="distPmTarget" type="number" min="1" /></label>
+          <label>Load-tested target<input name="distDesignsTarget" type="number" min="1" max="20" /></label>
+        </div>
+        <label>Peak load-test benchmark<input name="distPeak" placeholder="e.g. k6 p99 14ms @ 3.2k req/s · 0 dropped jobs" /></label>
+        <label>
+          Internals drill buckets <small>(One per line: Topic | done / target)</small>
+          <textarea name="distTopicsText" rows="4" placeholder="SQL / B-Trees / EXPLAIN ANALYZE | 0 / 10&#10;MVCC / ACID / WAL / Locking | 0 / 6"></textarea>
+        </label>
+        <label>
+          Stateful architectures <small>(One per line: Name | Components | planned/designing/load_tested | Benchmark)</small>
+          <textarea name="distDesignsText" rows="4" placeholder="Rate-Limited API | Postgres · Redis | designing | p99 18ms"></textarea>
+        </label>
+      </div>
+
+      <div id="vault-athletics-customizer" class="vault-dsa-customizer" hidden>
+        <div class="vault-dsa-customizer-head">
+          <strong>Athletics Telemetry &amp; Targets</strong>
+          <small>Customize sport-specific baselines, volume, and sub-metrics</small>
+        </div>
+        <div class="vault-dialog-grid" data-ath-fields="strength">
+          <label>Bodyweight (kg)<input name="athBodyweightKg" type="number" step="0.5" min="35" max="200" /></label>
+        </div>
+        <div class="vault-dialog-grid" data-ath-fields="run_5k">
+          <label>Fastest 1K PR (MM:SS or sec)<input name="athFastest1k" type="text" placeholder="3:58" /></label>
+          <label>Weekly km done<input name="ath5kWkDone" type="number" step="1" min="0" /></label>
+          <label>Weekly km target<input name="ath5kWkTarget" type="number" step="1" min="1" /></label>
+        </div>
+        <div class="vault-dialog-grid" data-ath-fields="run_ultra">
+          <label>Weekly km done<input name="athUltraWkDone" type="number" step="1" min="0" /></label>
+          <label>Weekly km target<input name="athUltraWkTarget" type="number" step="1" min="1" /></label>
+          <label>Cumulative base km<input name="athUltraCumulative" type="number" step="1" min="0" /></label>
+        </div>
+        <label data-ath-fields="run_ultra">Fueling protocol<input name="athFuelingNotes" type="text" placeholder="60g carbs/hr + 500mg Na/L" /></label>
+        <div class="vault-dialog-grid" data-ath-fields="pushups">
+          <label>Today's GtG volume (reps)<input name="athDailyVol" type="number" step="1" min="0" /></label>
+          <label>Daily GtG volume target<input name="athDailyVolTarget" type="number" step="5" min="10" /></label>
+        </div>
+        <div class="vault-dialog-grid" data-ath-fields="calisthenics">
+          <label>Best freestanding HS (sec)<input name="athHsSec" type="number" step="1" min="0" /></label>
+          <label>Handstand target (sec)<input name="athHsTarget" type="number" step="1" min="1" /></label>
+          <label>Max chest-to-bar pull-ups<input name="athPullupsMax" type="number" step="1" min="0" /></label>
+          <label>Pull-up target<input name="athPullupsTarget" type="number" step="1" min="1" /></label>
+        </div>
+        <div class="vault-dialog-grid" data-ath-fields="swimming">
+          <label>Best continuous swim (m)<input name="athSwimMeters" type="number" step="5" min="0" /></label>
+          <label>Target swim distance (m)<input name="athSwimTarget" type="number" step="25" min="25" /></label>
+          <label>Coached pool sessions<input name="athSwimSessions" type="number" step="1" min="0" /></label>
+          <label>Target pool sessions<input name="athSwimSessTarget" type="number" step="1" min="1" /></label>
+        </div>
+      </div>
+
+      <label>Notes &amp; Strategy<textarea name="notes" rows="2" placeholder="Why this matters, constraints, or training cues"></textarea></label>
+      <label>Milestones / Sub-tasks <small>One per line (prefix [x] for done)</small><textarea name="tasks" rows="5" placeholder="[x] Completed step&#10;Next step"></textarea></label>
+
+      <div class="vault-dialog-actions">
+        <button type="button" class="vault-danger" id="vault-delete" hidden>Delete</button>
+        <span></span>
+        <button type="button" class="vault-button vault-button-quiet" id="vault-cancel">Cancel</button>
+        <button class="vault-button vault-button-primary" value="default">Save goal</button>
+      </div>
     </form>
   </dialog>
 </article>
 
-<script is:inline define:vars={{ seed }}>
+<script>
+  import {
+    addCustomSkillItem,
+    addDistSysDesign,
+    addGoalArtifact,
+    addSystemsBuild,
+    adjustSystemsLabs,
+    analyzeVault,
+    applyGoalCheckIn,
+    compute5KPaceZones,
+    computeStrengthZones,
+    cycleDistSysDesignStatus,
+    cycleSystemsBuildStatus,
+    formatDistSysDesignsText,
+    formatMetricValue,
+    formatPatternBucketsText,
+    formatSystemsBuildsText,
+    getDsaTierLabel,
+    logContestCheckIn,
+    logDistSysDrill,
+    logDistSysPostmortem,
+    logDsaPractice,
+    logStrengthSet,
+    normalizeVault,
+    parseDistSysDesignsText,
+    parseDurationToSeconds,
+    parsePatternBucketsText,
+    parseSystemsBuildsText,
+    removeGoalArtifact,
+    resolveUpsolveItem,
+    syncGoalDerivedFields,
+    toggleSkillCheck,
+    undoDsaSolve,
+    updateAthleticsTelemetry,
+    type AmbitionVaultData,
+    type ArtifactKind,
+    type AthleticsTelemetry,
+    type DsaDifficulty,
+    type GoalAnalysis,
+    type GoalCategory,
+    type GoalItem,
+    type GoalStatus,
+    type GoalTask,
+    type TrackingMode,
+  } from '../lib/ambition';
+  import {
+    getDomainBadgeLabel,
+    renderDomainCardCockpit,
+    renderProgrammingFlagshipBanner,
+  } from '../lib/cardVisuals';
+  import {
+    computeSkillTreeSummary,
+    renderSkillTreeInspectorHtml,
+    renderSkillTreeWorldHtml,
+  } from '../lib/skillTreeCanvas';
+  import { SKILL_TREE_BY_ID, SKILL_TREE_NODES, SKILL_TREE_WORLD } from '../lib/skillTreeData';
+
   const STORAGE_KEY = 'rajs-corner-ambition-vault-v1';
-  const root = document.getElementById('ambition-vault');
-  const clone = value => JSON.parse(JSON.stringify(value));
-  let vault = clone(seed);
-  try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) vault = JSON.parse(saved); } catch (error) { console.warn('Could not restore Ambition Vault data.', error); }
+  const root = document.getElementById('ambition-vault') as HTMLElement;
+  const seedEl = document.getElementById('vault-seed-data');
+  const seed: AmbitionVaultData = seedEl ? JSON.parse(seedEl.textContent || '{}') : { northStar: '', deadline: '2027-12-31', categories: [], weeklyMetrics: [] };
+
+  let vault: AmbitionVaultData = normalizeVault(seed, seed);
+  let migratedOnLoad = false;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsedSaved = JSON.parse(saved);
+      const beforeGoalsCount = Array.isArray(parsedSaved?.categories)
+        ? parsedSaved.categories.reduce((s: number, c: any) => s + (Array.isArray(c?.goals) ? c.goals.length : 0), 0)
+        : 0;
+      vault = normalizeVault(parsedSaved, seed);
+      const afterGoalsCount = vault.categories.reduce((s, c) => s + c.goals.length, 0);
+      if (Number(parsedSaved?.version || 1) < Number(seed.version || 6) || beforeGoalsCount !== afterGoalsCount) {
+        migratedOnLoad = true;
+      }
+    }
+  } catch (error) {
+    console.warn('Could not restore Ambition Vault data.', error);
+  }
+
+  // Ensure derived strings/percentages are synchronized on startup
+  vault.categories.forEach(cat => cat.goals.forEach(g => syncGoalDerivedFields(g)));
+  if (migratedOnLoad) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+    } catch {
+      // ignore storage write failures
+    }
+  }
+
   let activeCategory = 'all';
+  let activeFocus: 'all' | 'urgent' | 'active' | 'closest' | 'idle' | 'done' = 'all';
+  let activeSort: 'order' | 'progress' | 'deadline' | 'leverage' = 'order';
   let query = '';
   let haptics = false;
-  let editingId = null;
+  let editingId: string | null = null;
+  const openDetailsIds = new Set<string>();
 
-  const byId = id => vault.categories.flatMap(category => category.goals.map(goal => ({ category, goal }))).find(item => item.goal.id === id);
-  const allGoals = () => vault.categories.flatMap(category => category.goals.map(goal => ({ category, goal })));
-  const escape = value => String(value || '').replace(/[&<>"']/g, character => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[character]);
-  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
-  const statusClass = status => status.toLowerCase().replace(/\s/g, '-');
-  const percent = value => Math.max(0, Math.min(100, Number(value) || 0));
+  // Interactive Skill Tree & Roadmap state
+  let stSelectedId = 'dsa';
+  let stBranchFilter = 'all';
+  let stInspectorFilter: 'all' | 'pending' = 'all';
+  let stInspectorQuery = '';
+  let stZoom = 0.62;
+  let stPanX = 24;
+  let stPanY = 24;
+  let stFittedOnce = false;
 
-  function overall() {
-    const goals = allGoals();
-    return goals.length ? Math.round(goals.reduce((sum, item) => sum + percent(item.goal.progress), 0) / goals.length) : 0;
-  }
+  const escape = (value: unknown): string =>
+    String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch] || ch));
+
+  const safeHref = (url: string): string => {
+    const u = String(url || '').trim();
+    if (u.startsWith('https://') || u.startsWith('http://') || u.startsWith('/')) return u;
+    return '#';
+  };
+
+  const save = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+    } catch (e) {
+      console.warn('Could not save Ambition Vault data:', e);
+    }
+  };
+
+  const allGoals = (): Array<{ category: GoalCategory; goal: GoalItem }> =>
+    vault.categories.flatMap(category => category.goals.map(goal => ({ category, goal })));
+
+  const byId = (id: string) =>
+    allGoals().find(item => item.goal.id === id) || null;
+
+  const modeBadgeLabel = (mode: TrackingMode, unit?: string): string => {
+    switch (mode) {
+      case 'counter': return `COUNTER${unit ? ' · ' + unit.toUpperCase() : ''}`;
+      case 'benchmark': return `PR${unit ? ' · ' + unit.toUpperCase() : ''}`;
+      case 'time_lower': return 'TIME PR · MM:SS';
+      case 'currency': return 'REVENUE · ₹';
+      case 'rating': return 'RATING LADDER';
+      case 'composite': return `SCORECARD${unit ? ' · ' + unit.toUpperCase() : ''}`;
+      case 'milestones': return 'STAGES';
+    }
+  };
 
   function countdown() {
     const difference = new Date('2027-12-31T23:59:59').getTime() - Date.now();
-    document.getElementById('vault-days').textContent = String(Math.max(0, Math.ceil(difference / 86400000)));
+    const el = document.getElementById('vault-days');
+    if (el) el.textContent = String(Math.max(0, Math.ceil(difference / 86400000)));
   }
 
-  function card(category, goal, index) {
-    const tasks = (goal.tasks || []).filter(Boolean);
-    return '<article class="vault-card" data-goal-id="' + escape(goal.id) + '" data-category="' + escape(category.id) + '">' +
-      '<div class="vault-card-glint"></div><div class="vault-card-top"><span class="vault-status ' + statusClass(goal.status) + '">' + escape(goal.status) + '</span>' +
-      '<div class="vault-order"><button type="button" data-move="-1" aria-label="Move ' + escape(goal.title) + ' up" ' + (index === 0 ? 'disabled' : '') + '>↑</button><button type="button" data-move="1" aria-label="Move ' + escape(goal.title) + ' down" ' + (index === category.goals.length - 1 ? 'disabled' : '') + '>↓</button></div></div>' +
-      '<button type="button" class="vault-card-edit" data-edit="' + escape(goal.id) + '"><h3>' + escape(goal.title) + '</h3><p>' + escape(goal.target) + '</p></button>' +
-      '<div class="vault-progress-row"><span>' + escape(goal.current || 'No baseline yet') + '</span><strong>' + percent(goal.progress) + '%</strong></div><div class="vault-progress-track"><i style="width:' + percent(goal.progress) + '%"></i></div>' +
-      '<details><summary>Open details <span>+</span></summary><div class="vault-details"><p>' + escape(goal.notes || 'Add a note for your future self.') + '</p>' +
-      (tasks.length ? '<ul>' + tasks.map(task => '<li>' + escape(task) + '</li>').join('') + '</ul>' : '<p class="vault-muted">Add sub-tasks to make the first move obvious.</p>') +
-      '<div class="vault-deadline"><span>Deadline</span><strong>' + (goal.deadline ? new Date(goal.deadline + 'T12:00:00').toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : 'Unscheduled') + '</strong></div>' +
-      '<button type="button" class="vault-mark-done" data-done="' + escape(goal.id) + '">' + (goal.status === 'Done' ? 'Reopen goal' : 'Mark complete') + '</button></div></details></article>';
+  function renderHero(analysis: ReturnType<typeof analyzeVault>) {
+    const scoreEl = document.getElementById('vault-score');
+    const completeEl = document.getElementById('vault-complete');
+    const metaEl = document.getElementById('vault-score-meta');
+    const ringEl = document.getElementById('vault-ring');
+    const nsEl = document.getElementById('vault-north-star');
+    const alertPillEl = document.getElementById('vault-alert-pill');
+
+    if (scoreEl) scoreEl.textContent = String(analysis.overallProgress);
+    if (completeEl) completeEl.textContent = `${analysis.completedCount} of ${analysis.totalGoals} complete`;
+    if (metaEl) metaEl.textContent = `${analysis.inProgressCount} active · ${analysis.totalCheckIns} check-ins logged`;
+    if (ringEl) ringEl.style.setProperty('--progress', `${analysis.overallProgress}%`);
+    if (nsEl) nsEl.textContent = `“${vault.northStar}”`;
+    if (alertPillEl) {
+      const parts: string[] = [];
+      if (analysis.overdueCount > 0) parts.push(`${analysis.overdueCount} overdue`);
+      if (analysis.dueSoonCount > 0) parts.push(`${analysis.dueSoonCount} due ≤90d`);
+      alertPillEl.textContent = parts.length ? parts.join(' · ') : 'No immediate deadline crunch';
+      alertPillEl.className = 'vault-countdown-alerts ' + (analysis.overdueCount > 0 ? 'is-danger' : analysis.dueSoonCount > 0 ? 'is-warn' : 'is-calm');
+    }
   }
 
-  function renderTabs() {
-    const all = allGoals().length;
-    const buttons = [{ id:'all', title:'All systems', count:all }].concat(vault.categories.map(category => ({ id:category.id, title:category.title, count:category.goals.length })));
-    document.getElementById('vault-tabs').innerHTML = buttons.map(item => '<button type="button" class="' + (activeCategory === item.id ? 'is-active' : '') + '" data-tab="' + item.id + '" aria-pressed="' + (activeCategory === item.id) + '">' + escape(item.title) + '<span>' + item.count + '</span></button>').join('');
+  function renderAnalysis(analysis: ReturnType<typeof analyzeVault>) {
+    const barsEl = document.getElementById('vault-cat-bars');
+    const recsEl = document.getElementById('vault-recs');
+    const activeSummary = document.getElementById('vault-active-summary');
+    const urgentSummary = document.getElementById('vault-urgent-summary');
+
+    if (activeSummary) {
+      activeSummary.textContent = `${analysis.inProgressCount} moving · ${analysis.notStartedCount} untouched`;
+    }
+    if (urgentSummary) {
+      urgentSummary.textContent = analysis.overdueCount + analysis.dueSoonCount > 0
+        ? `${analysis.overdueCount + analysis.dueSoonCount} need near-term attention`
+        : 'Focused on high leverage';
+    }
+
+    if (barsEl) {
+      barsEl.innerHTML = analysis.categories.map(cat => `
+        <button type="button" class="vault-cat-bar-row" data-jump-cat="${escape(cat.id)}">
+          <div class="vault-cat-bar-top">
+            <span><strong>${escape(cat.title)}</strong> <small>${cat.completed}/${cat.count} done${cat.urgentCount ? ` · <em>${cat.urgentCount} urgent</em>` : ''}</small></span>
+            <strong>${cat.avgProgress}%</strong>
+          </div>
+          <div class="vault-progress-track"><i style="width:${cat.avgProgress}%"></i></div>
+        </button>
+      `).join('');
+    }
+
+    if (recsEl) {
+      recsEl.innerHTML = analysis.recommendations.length
+        ? analysis.recommendations.map(rec => `
+          <article class="vault-rec-card kind-${escape(rec.kind)}">
+            <div class="vault-rec-top">
+              <span class="vault-rec-badge">${escape(rec.badge)}</span>
+              <small>${escape(rec.categoryTitle)}</small>
+            </div>
+            <h4>${escape(rec.goalTitle)}</h4>
+            <p>${escape(rec.reason)}</p>
+            <button type="button" class="vault-rec-btn" data-focus-goal="${escape(rec.goalId)}">${escape(rec.actionLabel)} →</button>
+          </article>
+        `).join('')
+        : '<p class="vault-muted">Everything in this vault is complete.</p>';
+    }
   }
 
-  function renderGoals() {
-    const matched = allGoals().filter(item => (activeCategory === 'all' || item.category.id === activeCategory) && (item.goal.title + ' ' + item.goal.target + ' ' + item.goal.notes + ' ' + item.category.title).toLowerCase().includes(query));
+  function renderTabs(analysis: ReturnType<typeof analyzeVault>) {
+    const tabsEl = document.getElementById('vault-tabs');
+    const focusEl = document.getElementById('vault-focus-pills');
+    const allCount = analysis.totalGoals;
+    const buttons = [{ id: 'all', title: 'All systems', count: allCount }].concat(
+      vault.categories.map(category => ({ id: category.id, title: category.title, count: category.goals.length }))
+    );
+
+    if (tabsEl) {
+      tabsEl.innerHTML = buttons.map(item =>
+        `<button type="button" class="${activeCategory === item.id ? 'is-active' : ''}" data-tab="${escape(item.id)}" aria-pressed="${activeCategory === item.id}">${escape(item.title)}<span>${item.count}</span></button>`
+      ).join('');
+    }
+
+    const focusDefs: Array<{ id: typeof activeFocus; label: string; count: number }> = [
+      { id: 'all', label: 'All', count: allCount },
+      { id: 'urgent', label: 'Due soon / Overdue', count: analysis.overdueCount + analysis.dueSoonCount },
+      { id: 'active', label: 'In progress', count: analysis.inProgressCount },
+      { id: 'closest', label: 'Closest to target', count: analysis.closestWins.filter(c => c.progress > 0).length },
+      { id: 'idle', label: 'Untouched (0%)', count: analysis.notStartedCount },
+      { id: 'done', label: 'Completed', count: analysis.completedCount },
+    ];
+
+    if (focusEl) {
+      focusEl.innerHTML = focusDefs.map(f =>
+        `<button type="button" class="${activeFocus === f.id ? 'is-active' : ''}" data-focus="${f.id}">${escape(f.label)} <span>${f.count}</span></button>`
+      ).join('');
+    }
+  }
+
+  function renderDsaCardCockpit(goal: GoalItem): string {
+    if (goal.id !== 'dsa' || !goal.dsaMeta) return '';
+    const m = goal.dsaMeta;
+    const { easy, medium, hard } = m.difficulty;
+    const diffTotal = easy + medium + hard;
+    const medHardPct = diffTotal > 0 ? Math.round(((medium + hard) / diffTotal) * 100) : 0;
+    const cRating = m.contestRating || 0;
+    const cTarget = m.contestTarget || 1900;
+    const cBase = m.contestBaseline || 1400;
+    const tier = getDsaTierLabel(cRating);
+    const cPct = cRating > cBase ? Math.min(100, Math.round(((cRating - cBase) / (cTarget - cBase)) * 100)) : 0;
+
+    const patternGrid = m.patterns.map(pat => {
+      const shortName = pat.label.split('/')[0].trim();
+      const pct = Math.min(100, Math.round((pat.done / Math.max(1, pat.target)) * 100));
+      return `
+        <div class="vault-dsa-mini-pat">
+          <div><span>${escape(shortName)}</span><b>${pat.done}/${pat.target}</b></div>
+          <div class="vault-progress-track"><i style="width:${pct}%"></i></div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="vault-dsa-card-hud">
+        <div class="vault-dsa-hud-row">
+          <div class="vault-dsa-hud-box">
+            <small>Calibrated Split · ${medHardPct}% M+H</small>
+            <div class="vault-dsa-mini-pills">
+              <span class="is-easy">E ${easy}</span>
+              <span class="is-med">M ${medium}</span>
+              <span class="is-hard">H ${hard}</span>
+            </div>
+          </div>
+          <div class="vault-dsa-hud-box">
+            <small>Contests (${m.contestsCompleted || 0}) · Target ${cTarget}+</small>
+            <div class="vault-dsa-contest-line">
+              <strong>${cRating > 0 ? `${cRating} · ${tier}` : 'Unrated'}</strong>
+              <span>${cPct}%</span>
+            </div>
+            <div class="vault-progress-track"><i style="width:${cPct}%"></i></div>
+          </div>
+        </div>
+        <div class="vault-dsa-mini-grid">${patternGrid}</div>
+      </div>
+    `;
+  }
+
+  function renderSystemsCardCockpit(goal: GoalItem): string {
+    if (goal.id !== 'rust' || !goal.systemsMeta) return '';
+    const sm = goal.systemsMeta;
+    const shipped = (sm.builds || []).filter(b => b.status === 'shipped').length;
+    const bTarget = Math.max(1, sm.buildsTarget || 2);
+    const labsDone = sm.labsDone || 0;
+    const lTarget = Math.max(1, sm.labsTarget || 8);
+    const lPct = Math.min(100, Math.round((labsDone / lTarget) * 100));
+
+    const chipsHtml = (sm.focusTools || []).map(tag => `<span>${escape(tag)}</span>`).join('');
+    const buildsHtml = (sm.builds || []).map(b => `
+      <button type="button" class="vault-sys-build status-${escape(b.status)}" data-cycle-sys-build="${escape(b.id)}" title="Click to cycle: Planned → Building → Shipped">
+        <div class="vault-sys-build-top">
+          <strong>${escape(b.name)}</strong>
+          <span>${escape(b.status.toUpperCase())}</span>
+        </div>
+        <small>${escape(b.stack)}${b.benchmark ? ` · ${escape(b.benchmark)}` : ''}</small>
+      </button>
+    `).join('');
+
+    return `
+      <div class="vault-dsa-card-hud">
+        ${chipsHtml ? `<div class="vault-sys-tags">${chipsHtml}</div>` : ''}
+        <div class="vault-dsa-hud-row">
+          <div class="vault-dsa-hud-box">
+            <small>Shipped Builds</small>
+            <div class="vault-dsa-contest-line">
+              <strong>${shipped} / ${bTarget} shipped</strong>
+              <span>${Math.min(100, Math.round((shipped / bTarget) * 100))}%</span>
+            </div>
+            ${sm.peakMetric ? `<small class="vault-sys-peak">${escape(sm.peakMetric)}</small>` : ''}
+          </div>
+          <div class="vault-dsa-hud-box">
+            <small>Linux / OS Labs</small>
+            <div class="vault-dsa-contest-line">
+              <strong>${labsDone} / ${lTarget} labs</strong>
+              <span class="vault-sys-lab-btns">
+                <button type="button" data-sys-lab="-1" title="Remove 1 lab">−1</button>
+                <button type="button" data-sys-lab="1" title="Log 1 lab">+1</button>
+              </span>
+            </div>
+            <div class="vault-progress-track"><i style="width:${lPct}%"></i></div>
+          </div>
+        </div>
+        <div class="vault-sys-builds-list">${buildsHtml || '<p class="vault-muted">No builds defined yet—add one below.</p>'}</div>
+      </div>
+    `;
+  }
+
+  function renderDistSysCardCockpit(goal: GoalItem): string {
+    if (goal.id !== 'systems' || !goal.distSysMeta) return '';
+    const dm = goal.distSysMeta;
+    const testedCount = (dm.designs || []).filter(d => d.status === 'load_tested').length;
+    const dTarget = Math.max(1, dm.designsTarget || 2);
+    const pmDone = dm.postmortemsDone || 0;
+    const pmTarget = Math.max(1, dm.postmortemsTarget || 10);
+    const pmPct = Math.min(100, Math.round((pmDone / pmTarget) * 100));
+
+    const topicGrid = (dm.topics || []).map(t => {
+      const shortName = t.label.split('/')[0].trim();
+      const pct = Math.min(100, Math.round((t.done / Math.max(1, t.target)) * 100));
+      return `
+        <div class="vault-dsa-mini-pat">
+          <div><span>${escape(shortName)}</span><b>${t.done}/${t.target}</b></div>
+          <div class="vault-progress-track"><i style="width:${pct}%"></i></div>
+        </div>
+      `;
+    }).join('');
+
+    const designsHtml = (dm.designs || []).map(d => {
+      const uiClass = d.status === 'load_tested' ? 'shipped' : d.status === 'designing' ? 'building' : 'planned';
+      const labelStatus = d.status.replace('_', ' ').toUpperCase();
+      return `
+        <button type="button" class="vault-sys-build status-${uiClass}" data-cycle-dist-design="${escape(d.id)}" title="Click to cycle: Planned → Designing → Load Tested">
+          <div class="vault-sys-build-top">
+            <strong>${escape(d.name)}</strong>
+            <span>${escape(labelStatus)}</span>
+          </div>
+          <small>${escape(d.components)}${d.benchmark ? ` · ${escape(d.benchmark)}` : ''}</small>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="vault-dsa-card-hud">
+        <div class="vault-dsa-hud-row">
+          <div class="vault-dsa-hud-box">
+            <small>Load-Tested Systems</small>
+            <div class="vault-dsa-contest-line">
+              <strong>${testedCount} / ${dTarget} tested</strong>
+              <span>${Math.min(100, Math.round((testedCount / dTarget) * 100))}%</span>
+            </div>
+            ${dm.peakBenchmark ? `<small class="vault-sys-peak">${escape(dm.peakBenchmark)}</small>` : ''}
+          </div>
+          <div class="vault-dsa-hud-box">
+            <small>/incidents/ Postmortems</small>
+            <div class="vault-dsa-contest-line">
+              <strong>${pmDone} / ${pmTarget} read</strong>
+              <span class="vault-sys-lab-btns">
+                <button type="button" data-dist-pm="-1" title="Remove 1 incident">−1</button>
+                <button type="button" data-dist-pm="1" title="Log 1 incident studied">+1</button>
+              </span>
+            </div>
+            <div class="vault-progress-track"><i style="width:${pmPct}%"></i></div>
+          </div>
+        </div>
+        <div class="vault-dsa-mini-grid">${topicGrid}</div>
+        <div class="vault-sys-builds-list">${designsHtml || '<p class="vault-muted">No stateful backends tracked yet.</p>'}</div>
+      </div>
+    `;
+  }
+
+  function renderBarbellPlatesSvg(totalKg: number, isDeadlift = false): string {
+    const perSide = Math.max(0, (totalKg - 20) / 2);
+    const colors: Array<{ w: number; h: number; fill: string; t: number }> = [];
+    let rem = Math.round(perSide * 2) / 2;
+    const specs = [
+      { kg: 25, h: 32, t: 6.5, fill: '#ef4444' },
+      { kg: 20, h: 30, t: 6, fill: '#38bdf8' },
+      { kg: 15, h: 27, t: 5, fill: '#f59e0b' },
+      { kg: 10, h: 24, t: 4.5, fill: '#22c55e' },
+      { kg: 5, h: 20, t: 4, fill: '#e2e8f0' },
+      { kg: 2.5, h: 16, t: 3.2, fill: '#94a3b8' },
+      { kg: 1.25, h: 13, t: 2.6, fill: '#64748b' },
+    ];
+    for (const s of specs) {
+      while (rem >= s.kg - 0.01 && colors.length < 6) {
+        colors.push({ w: s.kg, h: s.h, fill: s.fill, t: s.t });
+        rem -= s.kg;
+      }
+    }
+    const leftPlates = colors.map((p, idx) => {
+      const x = 68 - idx * (p.t + 1.5);
+      const y = 28 - p.h / 2;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${p.t}" height="${p.h}" rx="1.2" fill="${p.fill}" />`;
+    }).join('');
+    const rightPlates = colors.map((p, idx) => {
+      const x = 192 + idx * (p.t + 1.5) - p.t;
+      const y = 28 - p.h / 2;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${p.t}" height="${p.h}" rx="1.2" fill="${p.fill}" />`;
+    }).join('');
+    return `
+      <g class="${isDeadlift ? 'vault-ath-dl-rig' : 'vault-ath-bench-rig'}">
+        <line x1="22" y1="28" x2="238" y2="28" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
+        ${leftPlates}
+        ${rightPlates}
+      </g>
+    `;
+  }
+
+  function renderAthleticsCardCockpit(goal: GoalItem, a: GoalAnalysis): string {
+    const m = goal.athleticsMeta;
+    if (!m) return '';
+    const bw = m.bodyweightKg && m.bodyweightKg > 0 ? m.bodyweightKg : 72;
+
+    if (m.sport === 'strength_bench') {
+      const currentKg = goal.currentValue ?? 75;
+      const zones = computeStrengthZones(currentKg);
+      const ratio = (currentKg / bw).toFixed(2);
+      const targetRatio = ((goal.targetValue ?? 100) / bw).toFixed(2);
+      return `
+        <div class="vault-ath-cockpit is-bench">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <line x1="88" y1="50" x2="172" y2="50" stroke="rgba(148,163,184,0.35)" stroke-width="2" />
+              <line x1="94" y1="40" x2="94" y2="52" stroke="rgba(148,163,184,0.4)" stroke-width="3" />
+              <line x1="166" y1="40" x2="166" y2="52" stroke="rgba(148,163,184,0.4)" stroke-width="3" />
+              <rect x="108" y="37" width="44" height="5" rx="2.5" fill="rgba(56,189,248,0.35)" />
+              ${renderBarbellPlatesSvg(currentKg, false)}
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>${escape(zones.platesPerSide)}</span>
+              <b>${ratio}x → ${targetRatio}x BW</b>
+            </div>
+          </div>
+          <div class="vault-ath-metrics-grid">
+            <div><small>75% Vol (5s)</small><b>${zones.hypertrophy75} kg</b></div>
+            <div><small>85% Heavy (3s)</small><b>${zones.heavy85} kg</b></div>
+            <div><small>92.5% Opener</small><b>${zones.peak925} kg</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'strength_deadlift') {
+      const currentKg = goal.currentValue ?? 150;
+      const zones = computeStrengthZones(currentKg);
+      const ratio = (currentKg / bw).toFixed(2);
+      const targetRatio = ((goal.targetValue ?? 160) / bw).toFixed(2);
+      return `
+        <div class="vault-ath-cockpit is-deadlift">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <rect x="20" y="49" width="220" height="4" rx="2" fill="rgba(245,158,11,0.22)" class="vault-ath-dl-floor" />
+              <path d="M90 48 Q130 42 170 48" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.5" class="vault-ath-dl-spark" />
+              ${renderBarbellPlatesSvg(currentKg, true)}
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>${escape(zones.platesPerSide)}</span>
+              <b>${ratio}x → ${targetRatio}x BW</b>
+            </div>
+          </div>
+          <div class="vault-ath-metrics-grid">
+            <div><small>75% Speed</small><b>${zones.hypertrophy75} kg</b></div>
+            <div><small>85% Working</small><b>${zones.heavy85} kg</b></div>
+            <div><small>92.5% Peak</small><b>${zones.peak925} kg</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'run_5k') {
+      const sec = goal.currentValue ?? 1425;
+      const zones = compute5KPaceZones(sec);
+      const fastest1k = formatMetricValue(m.fastest1kSec ?? 238, '', 'time_lower');
+      const wkDone = m.weeklyKmDone ?? 0;
+      const wkTarget = m.weeklyKmTarget ?? 35;
+      const dotX = Math.max(16, Math.min(244, 16 + (a.progress / 100) * 228));
+      return `
+        <div class="vault-ath-cockpit is-run-5k">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <defs>
+                <linearGradient id="athWaveGrad-${escape(goal.id)}" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3" />
+                  <stop offset="50%" stop-color="#34d399" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.3" />
+                </linearGradient>
+              </defs>
+              <line x1="12" y1="36" x2="248" y2="36" stroke="rgba(148,163,184,0.2)" stroke-dasharray="3 4" />
+              <path class="vault-ath-ecg-path" d="M0 36 L34 36 L44 22 L52 44 L60 12 L68 38 L80 36 L124 36 L134 22 L142 44 L150 12 L158 38 L170 36 L214 36 L224 22 L232 44 L240 12 L248 38 L260 36" fill="none" stroke="url(#athWaveGrad-${escape(goal.id)})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="${dotX.toFixed(1)}" cy="36" r="4.5" fill="#34d399" class="vault-ath-runner-dot" />
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>${escape(zones.nextMilestoneLabel)} · ${escape(zones.nextMilestoneSplit)}</span>
+              <b>1K PR ${escape(fastest1k)} · ${wkDone}/${wkTarget} km/wk</b>
+            </div>
+          </div>
+          <div class="vault-ath-metrics-grid">
+            <div><small>Zone 2 Easy</small><b>${escape(zones.easyZone2)}</b></div>
+            <div><small>Tempo</small><b>${escape(zones.tempoPace)}</b></div>
+            <div><small>1K Intervals</small><b>${escape(zones.interval1k)}</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'run_ultra') {
+      const longKm = goal.currentValue ?? 15;
+      const targetKm = goal.targetValue ?? 50;
+      const wkDone = m.weeklyKmDone ?? 0;
+      const wkTarget = m.weeklyKmTarget ?? 65;
+      const cumKm = m.cumulativeKm ?? 200;
+      const pct = Math.max(0, Math.min(1, longKm / Math.max(1, targetKm)));
+      const bx = 18 + pct * 224;
+      const by = 44 - pct * 28;
+      return `
+        <div class="vault-ath-cockpit is-ultra">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <path d="M8 50 L48 39 L84 42 L134 28 L178 32 L218 18 L252 14 L252 54 L8 54 Z" fill="rgba(251,146,60,0.12)" />
+              <path class="vault-ath-trail-path" d="M18 46 L52 38 L88 41 L136 27 L178 31 L218 18 L242 15" fill="none" stroke="rgba(251,146,60,0.85)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round" />
+              <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="#fb923c" class="vault-ath-beacon" />
+              <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" fill="none" stroke="rgba(251,146,60,0.5)" stroke-width="1.5" class="vault-ath-beacon-ring" />
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>${longKm} km Peak · ${cumKm}+ km base</span>
+              <b>Fuel: ${escape(m.fuelingNotes || '60g carbs/hr')}</b>
+            </div>
+          </div>
+          <div class="vault-ath-metrics-grid">
+            <div><small>Weekly Vol</small><b>${wkDone} / ${wkTarget} km</b></div>
+            <div><small>Half / Mar</small><b>21.1 / 42.2</b></div>
+            <div><small>Target Run</small><b>${targetKm} km</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'pushups') {
+      const maxReps = goal.currentValue ?? 0;
+      const dailyVol = m.dailyVolumeReps ?? 0;
+      const dailyTarget = m.dailyVolumeTarget ?? 150;
+      const circ = 94.25;
+      const dashOff = (circ * (1 - Math.min(1, maxReps / 100))).toFixed(1);
+      return `
+        <div class="vault-ath-cockpit is-pushups">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <circle cx="44" cy="28" r="15" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="4" />
+              <circle cx="44" cy="28" r="15" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${dashOff}" stroke-linecap="round" transform="rotate(-90 44 28)" />
+              <text x="44" y="32" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">${maxReps}</text>
+              <line x1="88" y1="45" x2="236" y2="45" stroke="rgba(148,163,184,0.3)" stroke-width="2" />
+              <g class="vault-ath-pushup-body">
+                <line x1="110" y1="24" x2="188" y2="29" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" />
+                <circle cx="195" cy="26" r="5" fill="#38bdf8" />
+                <line x1="176" y1="29" x2="176" y2="44" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+                <circle cx="110" cy="43" r="2.5" fill="#94a3b8" />
+              </g>
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>Max Set: ${maxReps} / 100 unbroken</span>
+              <b>Today GtG: ${dailyVol} / ${dailyTarget} reps</b>
+            </div>
+          </div>
+          <div class="vault-ath-metrics-grid">
+            <div><small>GtG Set (45%)</small><b>${Math.max(5, Math.round(maxReps * 0.45))} reps</b></div>
+            <div><small>Daily Volume</small><b>${Math.round((dailyVol / Math.max(1, dailyTarget)) * 100)}%</b></div>
+            <div><small>Checkpoints</small><b>25·50·75·100</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'calisthenics') {
+      const hs = m.handstandSec ?? 0;
+      const hsT = Math.max(1, m.handstandTargetSec ?? 15);
+      const pu = m.pullupsMax ?? 0;
+      const puT = Math.max(1, m.pullupsTarget ?? 12);
+      const hsPct = Math.min(100, Math.round((hs / hsT) * 100));
+      const puPct = Math.min(100, Math.round((pu / puT) * 100));
+      return `
+        <div class="vault-ath-cockpit is-calisthenics">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <rect x="44" y="45" width="44" height="4" rx="2" fill="rgba(167,139,250,0.45)" />
+              <g class="vault-ath-hs-sway">
+                <line x1="66" y1="45" x2="66" y2="12" stroke="#c084fc" stroke-width="4" stroke-linecap="round" />
+                <circle cx="66" cy="40" r="3.5" fill="#e9d5ff" />
+              </g>
+              <line x1="142" y1="22" x2="232" y2="22" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+              <path class="vault-ath-mu-arc" d="M162 46 Q186 5 212 18" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" stroke-linecap="round" />
+              <circle cx="212" cy="18" r="4" fill="#38bdf8" class="vault-ath-mu-dot" />
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>Freestanding: ${hs}s / ${hsT}s (${hsPct}%)</span>
+              <b>Strict C2B Pulls: ${pu} / ${puT} (${puPct}%)</b>
+            </div>
+          </div>
+          <div class="vault-ath-dual-bars">
+            <div class="vault-ath-dual-row">
+              <span>HS Balance (${hs}s)</span>
+              <div class="vault-progress-track"><i style="width:${hsPct}%"></i></div>
+            </div>
+            <div class="vault-ath-dual-row">
+              <span>Explosive Pull (${pu}/${puT})</span>
+              <div class="vault-progress-track"><i style="width:${puPct}%"></i></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (m.sport === 'swimming') {
+      const meters = m.continuousMeters ?? 0;
+      const mT = Math.max(1, m.targetMeters ?? 400);
+      const sess = m.poolSessions ?? 0;
+      const sT = Math.max(1, m.targetSessions ?? 24);
+      const mPct = Math.min(100, Math.round((meters / mT) * 100));
+      const sPct = Math.min(100, Math.round((sess / sT) * 100));
+      const swimmerX = Math.max(24, Math.min(234, 24 + (meters / mT) * 206));
+      return `
+        <div class="vault-ath-cockpit is-swimming">
+          <div class="vault-ath-stage">
+            <svg viewBox="0 0 260 56" aria-hidden="true">
+              <line x1="16" y1="14" x2="244" y2="14" stroke="rgba(56,189,248,0.22)" stroke-dasharray="6 4" />
+              <path class="vault-ath-wave-back" d="M-40 34 Q-10 26 20 34 T80 34 T140 34 T200 34 T260 34 T320 34 V56 H-40 Z" fill="rgba(14,165,233,0.22)" />
+              <path class="vault-ath-wave-front" d="M-40 39 Q-10 31 20 39 T80 39 T140 39 T200 39 T260 39 T320 39 V56 H-40 Z" fill="rgba(56,189,248,0.34)" />
+              <g class="vault-ath-swimmer" transform="translate(${swimmerX.toFixed(1)}, 27)">
+                <ellipse cx="0" cy="4" rx="11" ry="3.2" fill="#67e8f9" />
+                <circle cx="12" cy="3" r="3" fill="#e0f2fe" />
+              </g>
+            </svg>
+            <div class="vault-ath-stage-caption">
+              <span>Unbroken: ${meters}m / ${mT}m (${mPct}%)</span>
+              <b>Pool Sessions: ${sess} / ${sT} (${sPct}%)</b>
+            </div>
+          </div>
+          <div class="vault-ath-dual-bars">
+            <div class="vault-ath-dual-row">
+              <span>Distance (${meters}m)</span>
+              <div class="vault-progress-track"><i style="width:${mPct}%"></i></div>
+            </div>
+            <div class="vault-ath-dual-row">
+              <span>Water Comfort (${sess}/${sT})</span>
+              <div class="vault-progress-track"><i style="width:${sPct}%"></i></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
+  function renderQuickControls(goal: GoalItem, a: GoalAnalysis): string {
+    const mode = a.mode;
+    if (a.health === 'done') return '';
+
+    if (goal.id === 'systems' && goal.distSysMeta) {
+      const topicOpts = goal.distSysMeta.topics
+        .map(t => `<option value="${escape(t.id)}">${escape(t.label.split('/')[0].trim())}</option>`)
+        .join('');
+      return `
+        <div class="vault-dsa-card-controls">
+          <div class="vault-dsa-quick-solve">
+            <select data-dist-topic aria-label="Distributed systems topic">${topicOpts}</select>
+            <input type="number" min="1" max="20" value="1" data-dist-count aria-label="Drill count" />
+            <button type="button" class="vault-quick-btn is-primary" data-dist-drill="1">+ Drill</button>
+            <button type="button" class="vault-quick-btn" data-dist-drill="-1" title="Revert 1 drill">↺</button>
+          </div>
+          <form class="vault-sys-add-form" data-add-dist-design="${escape(goal.id)}">
+            <input type="text" name="name" placeholder="Backend (e.g. Cache+DLQ)" required aria-label="System name" />
+            <input type="text" name="components" placeholder="PG+Redis" value="Postgres + Redis" aria-label="Components" />
+            <input type="text" name="benchmark" placeholder="p99 / RPS" aria-label="Load test benchmark" />
+            <button type="submit" class="vault-quick-btn is-primary">+ Design</button>
+          </form>
+        </div>
+      `;
+    }
+
+    if (goal.id === 'rust' && goal.systemsMeta) {
+      return `
+        <div class="vault-dsa-card-controls">
+          <form class="vault-sys-add-form" data-add-sys-build="${escape(goal.id)}">
+            <input type="text" name="name" placeholder="Build (e.g. TinyKV)" required aria-label="Build name" />
+            <input type="text" name="stack" placeholder="C++ / Rust" value="Rust" aria-label="Stack" />
+            <input type="text" name="benchmark" placeholder="Benchmark / 0 leaks" aria-label="Benchmark" />
+            <button type="submit" class="vault-quick-btn is-primary">+ Log build</button>
+          </form>
+        </div>
+      `;
+    }
+
+    if (goal.id === 'dsa' && goal.dsaMeta) {
+      const patternOptions = goal.dsaMeta.patterns
+        .map(p => `<option value="${escape(p.id)}">${escape(p.label.split('/')[0].trim())}</option>`)
+        .join('');
+      return `
+        <div class="vault-dsa-card-controls">
+          <div class="vault-dsa-quick-solve">
+            <select data-dsa-card-pattern aria-label="Pattern for quick solve">
+              ${patternOptions}
+            </select>
+            <input type="number" min="1" max="50" value="1" data-dsa-card-count aria-label="Solve count" title="Count to log" />
+            <button type="button" class="vault-quick-btn" data-dsa-quick="easy">+E</button>
+            <button type="button" class="vault-quick-btn is-primary" data-dsa-quick="medium">+M</button>
+            <button type="button" class="vault-quick-btn is-warm" data-dsa-quick="hard">+H</button>
+            <button type="button" class="vault-quick-btn" data-dsa-undo title="Undo last solve">↺</button>
+          </div>
+          <form class="vault-dsa-contest-form" data-log-contest="${escape(goal.id)}">
+            <input type="number" name="rating" min="800" max="3800" placeholder="Contest rating (e.g. 1685)" required aria-label="Contest rating" />
+            <input type="number" name="solved" min="0" max="4" placeholder="/4" aria-label="Problems solved in contest" />
+            <button type="submit" class="vault-quick-btn is-primary">Log rating</button>
+          </form>
+        </div>
+      `;
+    }
+
+    if (goal.athleticsMeta) {
+      const m = goal.athleticsMeta;
+      if (m.sport === 'strength_bench' || m.sport === 'strength_deadlift') {
+        const steps = (goal.quickSteps || [2.5, 5]).map(s =>
+          `<button type="button" class="vault-quick-btn" data-step-goal="${escape(goal.id)}" data-step="${s}">+${s} kg</button>`
+        ).join('');
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              ${steps}
+              <form class="vault-ath-set-form" data-log-strength-set="${escape(goal.id)}">
+                <input type="number" name="weight" step="0.5" min="20" max="400" placeholder="kg" required aria-label="Weight lifted (kg)" />
+                <span>×</span>
+                <input type="number" name="reps" min="1" max="30" value="5" required aria-label="Reps" />
+                <button type="submit" class="vault-quick-btn is-primary">Est 1RM</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      if (m.sport === 'run_5k') {
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              <button type="button" class="vault-quick-btn is-primary" data-run-adjust="${escape(goal.id)}" data-run-sec="-15">−15s PR</button>
+              <button type="button" class="vault-quick-btn" data-run-adjust="${escape(goal.id)}" data-run-sec="-30">−30s PR</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="weeklyKmDone" data-ath-amt="2">+2 km wk</button>
+            </div>
+            <form class="vault-quick-form" data-quick-log="${escape(goal.id)}">
+              <input type="text" name="val" placeholder="MM:SS (e.g. 22:30)" aria-label="Log 5K time" />
+              <button type="submit" class="vault-quick-btn is-primary">Log 5K</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (m.sport === 'run_ultra') {
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              <button type="button" class="vault-quick-btn is-primary" data-step-goal="${escape(goal.id)}" data-step="3">+3 km run</button>
+              <button type="button" class="vault-quick-btn" data-step-goal="${escape(goal.id)}" data-step="5">+5 km run</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="weeklyKmDone" data-ath-amt="5">+5 km wk</button>
+            </div>
+            <form class="vault-quick-form" data-quick-log="${escape(goal.id)}">
+              <input type="text" name="val" placeholder="Longest km (e.g. 21.1)" aria-label="Log long run km" />
+              <button type="submit" class="vault-quick-btn is-primary">Log km</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (m.sport === 'pushups') {
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              <button type="button" class="vault-quick-btn is-primary" data-step-goal="${escape(goal.id)}" data-step="5">+5 Max</button>
+              <button type="button" class="vault-quick-btn" data-step-goal="${escape(goal.id)}" data-step="10">+10 Max</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="dailyVolumeReps" data-ath-amt="15">+15 GtG</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="dailyVolumeReps" data-ath-amt="25">+25 GtG</button>
+            </div>
+            <form class="vault-quick-form" data-quick-log="${escape(goal.id)}">
+              <input type="text" name="val" placeholder="Unbroken max reps" aria-label="Log push-ups max" />
+              <button type="submit" class="vault-quick-btn is-primary">Log max</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (m.sport === 'calisthenics') {
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              <button type="button" class="vault-quick-btn is-primary" data-ath-delta="${escape(goal.id)}" data-ath-field="handstandSec" data-ath-amt="2">+2s HS</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="handstandSec" data-ath-amt="5">+5s HS</button>
+              <button type="button" class="vault-quick-btn is-primary" data-ath-delta="${escape(goal.id)}" data-ath-field="pullupsMax" data-ath-amt="1">+1 C2B Pull-up</button>
+            </div>
+            ${a.nextTask ? `<button type="button" class="vault-quick-btn" data-complete-next="${escape(goal.id)}">✓ Next: ${escape(a.nextTask.label.length > 32 ? a.nextTask.label.slice(0, 30) + '…' : a.nextTask.label)}</button>` : ''}
+          </div>
+        `;
+      }
+
+      if (m.sport === 'swimming') {
+        return `
+          <div class="vault-dsa-card-controls">
+            <div class="vault-ath-quick-row">
+              <button type="button" class="vault-quick-btn is-primary" data-ath-delta="${escape(goal.id)}" data-ath-field="continuousMeters" data-ath-amt="25">+25m Swim</button>
+              <button type="button" class="vault-quick-btn" data-ath-delta="${escape(goal.id)}" data-ath-field="continuousMeters" data-ath-amt="50">+50m Swim</button>
+              <button type="button" class="vault-quick-btn is-primary" data-ath-delta="${escape(goal.id)}" data-ath-field="poolSessions" data-ath-amt="1">+1 Pool Session</button>
+            </div>
+            ${a.nextTask ? `<button type="button" class="vault-quick-btn" data-complete-next="${escape(goal.id)}">✓ Next: ${escape(a.nextTask.label.length > 32 ? a.nextTask.label.slice(0, 30) + '…' : a.nextTask.label)}</button>` : ''}
+          </div>
+        `;
+      }
+    }
+
+    if (mode === 'milestones' && a.nextTask) {
+      return `
+        <div class="vault-quick-strip">
+          <button type="button" class="vault-quick-btn is-primary" data-complete-next="${escape(goal.id)}" title="Complete: ${escape(a.nextTask.label)}">
+            ✓ Next: ${escape(a.nextTask.label.length > 34 ? a.nextTask.label.slice(0, 32) + '…' : a.nextTask.label)}
+          </button>
+        </div>
+      `;
+    }
+
+    const quickSteps = goal.quickSteps || (mode === 'counter' ? [1, 5] : mode === 'benchmark' ? [2.5, 5] : mode === 'currency' ? [1000, 5000] : mode === 'rating' ? [25] : []);
+    const stepBtns = quickSteps.map(step => {
+      const label = mode === 'currency' ? `+₹${step.toLocaleString('en-IN')}` : `+${step}`;
+      return `<button type="button" class="vault-quick-btn" data-step-goal="${escape(goal.id)}" data-step="${step}">${escape(label)}</button>`;
+    }).join('');
+
+    const inputPlaceholder =
+      mode === 'time_lower'
+        ? 'MM:SS (e.g. 21:45)'
+        : mode === 'composite'
+          ? (goal.unit ? `Log ${goal.unit}` : 'Score')
+          : mode === 'currency'
+            ? 'Total ₹'
+            : `New ${goal.unit || 'value'}`;
+
+    const compositeNextBtn = mode === 'composite' && a.nextTask
+      ? `<button type="button" class="vault-quick-btn is-primary" data-complete-next="${escape(goal.id)}" title="Complete: ${escape(a.nextTask.label)}">✓ Next: ${escape(a.nextTask.label.length > 32 ? a.nextTask.label.slice(0, 30) + '…' : a.nextTask.label)}</button>`
+      : '';
+
+    return `
+      <div class="vault-quick-strip">
+        ${stepBtns}
+        <form class="vault-quick-form" data-quick-log="${escape(goal.id)}">
+          <input type="text" name="val" placeholder="${escape(inputPlaceholder)}" aria-label="Log value for ${escape(goal.title)}" />
+          <button type="submit" class="vault-quick-btn is-primary">Log</button>
+        </form>
+        ${compositeNextBtn}
+      </div>
+    `;
+  }
+
+  function card(category: GoalCategory, goal: GoalItem, index: number, a: GoalAnalysis): string {
+    const tasks = goal.tasks || [];
+    const logs = (goal.logs || []).slice(0, 4);
+    const artifacts = goal.artifacts || [];
+    const isOpen = openDetailsIds.has(goal.id);
+
+    const tasksHtml = tasks.length
+      ? `<ul class="vault-task-list">${tasks.map(t => `
+          <li>
+            <label class="vault-task-check ${t.done ? 'is-done' : ''}">
+              <input type="checkbox" data-toggle-task="${escape(goal.id)}" data-task-id="${escape(t.id)}" ${t.done ? 'checked' : ''} />
+              <span>${escape(t.label)}</span>
+            </label>
+          </li>`).join('')}</ul>`
+      : '<p class="vault-muted">No sub-milestones defined yet.</p>';
+
+    const depsHtml = a.blockedBy.length
+      ? `<div class="vault-deps">Feeds from: ${a.blockedBy.map(d => `<span>${escape(d)}</span>`).join('')}</div>`
+      : '';
+
+    const artifactsListHtml = artifacts.length
+      ? `<ul class="vault-artifact-list">${artifacts.map(art => `
+          <li>
+            <a href="${escape(safeHref(art.url))}" ${art.url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>
+              <b>[${escape(art.kind.toUpperCase())}]</b> ${escape(art.title)}
+            </a>
+            ${art.metric ? `<small>${escape(art.metric)}</small>` : ''}
+            <button type="button" data-remove-artifact="${escape(goal.id)}" data-artifact-id="${escape(art.id)}" aria-label="Remove proof ${escape(art.title)}">×</button>
+          </li>`).join('')}</ul>`
+      : '<p class="vault-muted">No shipped artifacts linked yet.</p>';
+
+    const artifactsSectionHtml = `
+      <div class="vault-artifacts-box">
+        <span>Proof of work (${artifacts.length})</span>
+        ${artifactsListHtml}
+        <form class="vault-artifact-form" data-attach-artifact="${escape(goal.id)}">
+          <input type="text" name="title" placeholder="Artifact title (repo / PR / app)" required />
+          <select name="kind" aria-label="Proof kind">
+            <option value="repo">Repo / PR</option>
+            <option value="live">Live App</option>
+            <option value="doc">Write-up / Audit</option>
+            <option value="incident">Incident Study</option>
+            <option value="contest">Contest</option>
+          </select>
+          <input type="text" name="url" placeholder="https://... or /incidents/" required />
+          <input type="text" name="metric" placeholder="Metric / note (optional)" />
+          <button type="submit" class="vault-quick-btn">+ Attach proof</button>
+        </form>
+      </div>
+    `;
+
+    const logsHtml = logs.length
+      ? `<div class="vault-logs"><span>Recent logs</span><ul>${logs.map(l => `<li><b>${escape(l.date)}</b> · ${escape(l.display || l.value || '')}${l.note ? ` — ${escape(l.note)}` : ''}</li>`).join('')}</ul></div>`
+      : '';
+
+    const baselineChip = goal.baselineValue && goal.baselineValue > 0
+      ? `<span class="vault-baseline-note">Start: ${escape(a.baselineDisplay)}</span>`
+      : '';
+
+    const proofBadge = a.artifactCount > 0
+      ? `<span class="vault-proof-tag">${a.artifactCount} proof${a.artifactCount > 1 ? 's' : ''}</span>`
+      : (category.id === 'programming' || category.id === 'projects') && a.health !== 'done'
+        ? '<span class="vault-proof-tag is-missing">Needs proof</span>'
+        : '';
+
+    const isUnifiedDsa = goal.id === 'dsa' && Boolean(goal.dsaMeta);
+    const isSystemsCard = goal.id === 'rust' && Boolean(goal.systemsMeta);
+    const isDistSysCard = goal.id === 'systems' && Boolean(goal.distSysMeta);
+    const isAthCard = category.id === 'athletics' && Boolean(goal.athleticsMeta);
+    const athBadgeMap: Record<string, string> = {
+      strength_bench: 'BENCH · 1RM & PLATES',
+      strength_deadlift: 'DEADLIFT · POSTERIOR',
+      run_5k: '5K · VO2MAX PACE',
+      run_ultra: 'ULTRA · 50K TRAIL',
+      pushups: 'PUSH-UPS · GTG ENGINE',
+      calisthenics: 'CALISTHENICS · HS + MU',
+      swimming: 'SWIMMING · FREESTYLE',
+    };
+    const badgeLabel = isUnifiedDsa
+      ? 'DSA + CONTESTS · C++'
+      : isSystemsCard
+        ? `SYSTEMS · ${(goal.systemsMeta?.primaryStack || 'C++ / RUST').toUpperCase()}`
+        : isDistSysCard
+          ? 'DISTSYS · SQL · DDIA'
+          : isAthCard && goal.athleticsMeta
+            ? (athBadgeMap[goal.athleticsMeta.sport] || modeBadgeLabel(a.mode, goal.unit))
+            : (getDomainBadgeLabel(goal.id) || modeBadgeLabel(a.mode, goal.unit));
+    const upsolveInsideHtml = isUnifiedDsa && goal.dsaMeta && goal.dsaMeta.upsolveQueue.length > 0
+      ? `<div class="vault-upsolve-box">
+           <div class="vault-bridge-head"><span>Upsolve queue (${goal.dsaMeta.upsolveQueue.length})</span></div>
+           <div class="vault-upsolve-list">${goal.dsaMeta.upsolveQueue.slice(0, 5).map(u => `
+             <div class="vault-upsolve-item">
+               <div><strong>${escape(u.problem)}</strong><small>${escape(u.pattern)} · ${escape(u.difficulty.toUpperCase())}</small></div>
+               <button type="button" class="vault-quick-btn" data-resolve-upsolve="${escape(u.id)}">✓ Upsolved</button>
+             </div>`).join('')}
+           </div>
+         </div>`
+      : '';
+
+    return `
+      <article class="vault-card health-${escape(a.health)}${isUnifiedDsa || isSystemsCard || isDistSysCard ? ' is-dsa-flagship' : ''}${isAthCard ? ' is-athletics-flagship' : ''}" data-goal-id="${escape(goal.id)}" data-category="${escape(category.id)}">
+        <div class="vault-card-glint"></div>
+        <div class="vault-card-top">
+          <div class="vault-badges">
+            <span class="vault-status ${escape(a.health)}">${escape(a.healthLabel)}</span>
+            <span class="vault-mode-tag">${escape(badgeLabel)}</span>
+            ${proofBadge}
+          </div>
+          <div class="vault-order">
+            <button type="button" data-move="-1" aria-label="Move ${escape(goal.title)} up" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" data-move="1" aria-label="Move ${escape(goal.title)} down" ${index === category.goals.length - 1 ? 'disabled' : ''}>↓</button>
+          </div>
+        </div>
+
+        <button type="button" class="vault-card-edit" data-edit="${escape(goal.id)}">
+          <h3>${escape(goal.title)}</h3>
+          <p>${escape(goal.target || a.targetDisplay)}</p>
+        </button>
+
+        <div class="vault-progress-row">
+          <span>${escape(a.currentDisplay)} ${baselineChip}</span>
+          <strong>${a.progress}%</strong>
+        </div>
+        <div class="vault-progress-track"><i style="width:${a.progress}%"></i></div>
+
+        <div class="vault-telemetry">
+          <span class="vault-gap">${escape(a.gapDisplay)}</span>
+          <span class="vault-pace">${escape(a.paceDisplay)}</span>
+        </div>
+
+        ${renderProgrammingFlagshipBanner(goal, a)}
+        ${renderDsaCardCockpit(goal)}
+        ${renderSystemsCardCockpit(goal)}
+        ${renderDistSysCardCockpit(goal)}
+        ${renderAthleticsCardCockpit(goal, a)}
+        ${renderDomainCardCockpit(goal, a)}
+        ${renderQuickControls(goal, a)}
+
+        <details data-goal-details="${escape(goal.id)}" ${isOpen ? 'open' : ''}>
+          <summary>Milestones (${a.tasksDone}/${a.tasksTotal}), proofs &amp; notes <span>+</span></summary>
+          <div class="vault-details">
+            ${depsHtml}
+            <p class="vault-notes">${escape(goal.notes || 'Add strategy notes for your future self.')}</p>
+            ${tasksHtml}
+            ${upsolveInsideHtml}
+            ${artifactsSectionHtml}
+            ${logsHtml}
+            <div class="vault-deadline">
+              <span>Deadline</span>
+              <strong>${goal.deadline ? new Date(goal.deadline + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Unscheduled'}</strong>
+            </div>
+            <div class="vault-card-footer-btns">
+              <button type="button" class="vault-mark-done" data-edit="${escape(goal.id)}">${isUnifiedDsa ? 'Customize DSA & patterns' : isSystemsCard ? 'Customize builds & labs' : isDistSysCard ? 'Customize DistDB & incidents' : 'Edit config'}</button>
+              <button type="button" class="vault-mark-done is-accent" data-done="${escape(goal.id)}">${goal.status === 'Done' ? 'Reopen goal' : 'Mark complete'}</button>
+            </div>
+          </div>
+        </details>
+      </article>
+    `;
+  }
+
+  function renderGoals(analysis: ReturnType<typeof analyzeVault>) {
+    let matched = allGoals().filter(item => {
+      const a = analysis.byGoalId[item.goal.id];
+      const matchesCat = activeCategory === 'all' || item.category.id === activeCategory;
+      const matchesQuery =
+        !query ||
+        `${item.goal.title} ${item.goal.target} ${item.goal.notes} ${item.category.title} ${a.gapDisplay}`
+          .toLowerCase()
+          .includes(query);
+
+      let matchesFocus = true;
+      if (activeFocus === 'urgent') matchesFocus = a.health === 'overdue' || a.health === 'at_risk';
+      else if (activeFocus === 'active') matchesFocus = a.health !== 'done' && a.progress > 0;
+      else if (activeFocus === 'closest') matchesFocus = a.health !== 'done' && a.progress > 0;
+      else if (activeFocus === 'idle') matchesFocus = a.health !== 'done' && a.progress === 0;
+      else if (activeFocus === 'done') matchesFocus = a.health === 'done';
+
+      return matchesCat && matchesQuery && matchesFocus;
+    });
+
+    if (activeSort === 'progress' || activeFocus === 'closest') {
+      matched = [...matched].sort((x, y) => {
+        const ax = analysis.byGoalId[x.goal.id];
+        const ay = analysis.byGoalId[y.goal.id];
+        return ay.progress - ax.progress || ay.tasksDone - ax.tasksDone;
+      });
+    } else if (activeSort === 'deadline') {
+      matched = [...matched].sort((x, y) => {
+        const ax = analysis.byGoalId[x.goal.id];
+        const ay = analysis.byGoalId[y.goal.id];
+        return (ax.daysRemaining ?? 99999) - (ay.daysRemaining ?? 99999);
+      });
+    } else if (activeSort === 'leverage') {
+      matched = [...matched].sort((x, y) => {
+        const ax = analysis.byGoalId[x.goal.id];
+        const ay = analysis.byGoalId[y.goal.id];
+        return ay.unblocksCount - ax.unblocksCount || (ax.daysRemaining ?? 9999) - (ay.daysRemaining ?? 9999);
+      });
+    }
+
     const grid = document.getElementById('vault-goals');
-    grid.innerHTML = matched.map(item => card(item.category, item.goal, item.category.goals.indexOf(item.goal))).join('');
-    document.getElementById('vault-empty').hidden = matched.length !== 0;
-    document.getElementById('vault-result').textContent = matched.length + ' goal' + (matched.length === 1 ? '' : 's') + ' in view';
+    if (grid) {
+      grid.innerHTML = matched
+        .map(item => card(item.category, item.goal, item.category.goals.indexOf(item.goal), analysis.byGoalId[item.goal.id]))
+        .join('');
+    }
+    const emptyEl = document.getElementById('vault-empty') as HTMLElement | null;
+    if (emptyEl) emptyEl.hidden = matched.length !== 0;
+
+    const resultEl = document.getElementById('vault-result');
+    if (resultEl) {
+      resultEl.textContent = `${matched.length} goal${matched.length === 1 ? '' : 's'} in view`;
+    }
   }
 
-  function renderHero() {
-    const score = overall(), goals = allGoals(), complete = goals.filter(item => item.goal.status === 'Done').length;
-    document.getElementById('vault-score').textContent = score;
-    document.getElementById('vault-complete').textContent = complete + ' of ' + goals.length + ' complete';
-    document.getElementById('vault-ring').style.setProperty('--progress', score + '%');
-    document.getElementById('vault-north-star').textContent = '“' + vault.northStar + '”';
-  }
+  function renderMetrics(analysis: ReturnType<typeof analyzeVault>) {
+    const metricsEl = document.getElementById('vault-metrics');
+    const weeklyScoreEl = document.getElementById('vault-weekly-score');
+    if (weeklyScoreEl) {
+      weeklyScoreEl.textContent = `${analysis.weeklyTotalTargetRatio}% of weekly targets`;
+    }
+    if (!metricsEl) return;
 
-  function renderMetrics() {
-    document.getElementById('vault-metrics').innerHTML = vault.weeklyMetrics.map(metric => {
-      const max = Math.max(1, ...metric.history, Number(metric.value) || 0);
-      const bars = metric.history.concat([Number(metric.value) || 0]).map(number => '<i style="height:' + Math.max(7, Math.round((number / max) * 100)) + '%"></i>').join('');
-      return '<article class="vault-metric"><div><p>' + escape(metric.label) + '</p><strong>' + escape(metric.value) + '</strong><span>' + escape(metric.unit) + ' this week</span></div><div class="vault-mini-chart" aria-label="' + escape(metric.label) + ' recent trend">' + bars + '</div><label class="sr-only" for="metric-' + escape(metric.id) + '">Update ' + escape(metric.label) + '</label><input id="metric-' + escape(metric.id) + '" data-metric="' + escape(metric.id) + '" type="number" min="0" value="' + escape(metric.value) + '" /></article>';
+    metricsEl.innerHTML = vault.weeklyMetrics.map(metric => {
+      const target = metric.target || 10;
+      const pct = Math.min(100, Math.round(((Number(metric.value) || 0) / target) * 100));
+      const series = metric.history.concat([Number(metric.value) || 0]);
+      const max = Math.max(1, target, ...series);
+      const bars = series
+        .map(n => `<i style="height:${Math.max(8, Math.round((n / max) * 100))}%"></i>`)
+        .join('');
+      return `
+        <article class="vault-metric">
+          <div>
+            <p>${escape(metric.label)} ${metric.target ? `<small>/ ${metric.target} ${escape(metric.unit)}</small>` : ''}</p>
+            <strong>${escape(metric.value)}</strong>
+            <span>${escape(metric.unit)} (${pct}% of weekly target)</span>
+          </div>
+          <div class="vault-mini-chart" aria-label="${escape(metric.label)} recent trend">${bars}</div>
+          <label class="sr-only" for="metric-${escape(metric.id)}">Update ${escape(metric.label)}</label>
+          <input id="metric-${escape(metric.id)}" data-metric="${escape(metric.id)}" type="number" min="0" value="${escape(metric.value)}" />
+        </article>
+      `;
     }).join('');
   }
 
-  function render() { renderTabs(); renderGoals(); renderHero(); renderMetrics(); }
+  function renderProgrammingLab(analysis: ReturnType<typeof analyzeVault>) {
+    const p = analysis.programming;
+    const pillsEl = document.getElementById('vault-prog-summary-pills');
+    const verifiedEl = document.getElementById('vault-prog-verified');
+    const tracksEl = document.getElementById('vault-prog-tracks');
+    const bottleneckEl = document.getElementById('vault-prog-bottleneck');
+    const dsaHeadEl = document.getElementById('vault-dsa-head-count');
+    const dsaDiffEl = document.getElementById('vault-dsa-diff');
+    const dsaPatternsEl = document.getElementById('vault-dsa-patterns');
+    const upsolveCountEl = document.getElementById('vault-upsolve-count');
+    const upsolveListEl = document.getElementById('vault-upsolve-list');
+    const syncResultsEl = document.getElementById('vault-sync-results');
+    const ghInput = document.getElementById('vault-gh-input') as HTMLInputElement | null;
+    const lcInput = document.getElementById('vault-lc-input') as HTMLInputElement | null;
 
-  function openDialog(id) {
-    editingId = id || null;
-    const dialog = document.getElementById('vault-dialog'), form = document.getElementById('vault-form');
-    form.reset();
-    document.getElementById('vault-category-select').innerHTML = vault.categories.map(category => '<option value="' + category.id + '">' + escape(category.title) + '</option>').join('');
-    const item = id ? byId(id) : null;
-    document.getElementById('vault-dialog-title').textContent = item ? 'Edit goal' : 'New goal';
-    document.getElementById('vault-delete').hidden = !item;
-    if (item) {
-      form.elements.id.value = item.goal.id; form.elements.title.value = item.goal.title; form.elements.category.value = item.category.id; form.elements.status.value = item.goal.status;
-      form.elements.target.value = item.goal.target || ''; form.elements.current.value = item.goal.current || ''; form.elements.deadline.value = item.goal.deadline || ''; form.elements.progress.value = percent(item.goal.progress);
-      form.elements.notes.value = item.goal.notes || ''; form.elements.tasks.value = (item.goal.tasks || []).join('\n');
+    if (pillsEl) {
+      pillsEl.innerHTML = `
+        <span class="vault-prog-pill">Avg readiness: <strong>${p.avgProgress}%</strong></span>
+        <span class="vault-prog-pill">Proof artifacts: <strong>${p.artifactCount}</strong></span>
+        <span class="vault-prog-pill">Evidence coverage: <strong>${p.verifiedPct}%</strong></span>
+      `;
     }
-    document.getElementById('vault-progress-output').textContent = form.elements.progress.value + '%';
+    if (verifiedEl) {
+      verifiedEl.textContent = `${p.goalsWithProofCount}/${p.programmingGoalCount} backed by proof`;
+    }
+    if (tracksEl) {
+      tracksEl.innerHTML = p.tracks.map(t => `
+        <button type="button" class="vault-track-row" data-jump-cat="programming">
+          <div class="vault-track-top">
+            <span><strong>${escape(t.title)}</strong> <small>${escape(t.subtitle)}</small></span>
+            <strong>${t.avgProgress}%</strong>
+          </div>
+          <div class="vault-progress-track"><i style="width:${t.avgProgress}%"></i></div>
+          <div class="vault-track-meta">
+            <span>${t.doneCount}/${t.goalCount} goals done</span>
+            <span>${t.artifactCount} artifact${t.artifactCount === 1 ? '' : 's'}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+    if (bottleneckEl) {
+      if (p.bottleneck) {
+        bottleneckEl.innerHTML = `
+          <div class="vault-bottleneck-top">
+            <span class="vault-rec-badge">#1 Unlock Bottleneck</span>
+            <strong>${escape(p.bottleneck.progress)}% ready</strong>
+          </div>
+          <h4>${escape(p.bottleneck.title)}</h4>
+          <p>${escape(p.bottleneck.reason)}</p>
+          <div class="vault-deps">Unlocks: ${p.bottleneck.unblocksTitles.map(u => `<span>${escape(u)}</span>`).join('')}</div>
+          <button type="button" class="vault-rec-btn" data-focus-goal="${escape(p.bottleneck.goalId)}">Open bottleneck goal →</button>
+        `;
+      } else {
+        bottleneckEl.innerHTML = '<p class="vault-muted">All downstream Programming dependencies are unblocked.</p>';
+      }
+    }
+
+    if (dsaHeadEl) dsaHeadEl.textContent = `${p.dsaTotal} / ${p.dsaTarget} problems`;
+    if (dsaDiffEl) {
+      const { easy, medium, hard } = p.dsaDifficulty;
+      dsaDiffEl.innerHTML = `
+        <span class="vault-diff-pill is-easy">Easy <b>${easy}</b></span>
+        <span class="vault-diff-pill is-med">Med <b>${medium}</b> / 250+</span>
+        <span class="vault-diff-pill is-hard">Hard <b>${hard}</b> / 75+</span>
+      `;
+    }
+    if (dsaPatternsEl) {
+      dsaPatternsEl.innerHTML = p.dsaPatterns.map(pat => {
+        const pct = Math.min(100, Math.round((pat.done / Math.max(1, pat.target)) * 100));
+        return `
+          <div class="vault-pat-row">
+            <div class="vault-pat-top">
+              <span>${escape(pat.label)}</span>
+              <b>${pat.done}/${pat.target}</b>
+            </div>
+            <div class="vault-progress-track"><i style="width:${pct}%"></i></div>
+          </div>
+        `;
+      }).join('');
+    }
+    const labPatternSel = document.querySelector('#vault-dsa-log-form select[name="patternId"]') as HTMLSelectElement | null;
+    if (labPatternSel && p.dsaPatterns.length > 0) {
+      const prevVal = labPatternSel.value;
+      labPatternSel.innerHTML = p.dsaPatterns
+        .map(pat => `<option value="${escape(pat.id)}">${escape(pat.label.split('/')[0].trim())}</option>`)
+        .join('');
+      if (p.dsaPatterns.some(pat => pat.id === prevVal)) labPatternSel.value = prevVal;
+    }
+    if (upsolveCountEl) {
+      upsolveCountEl.textContent = `${p.upsolveQueue.length} queued`;
+    }
+    if (upsolveListEl) {
+      upsolveListEl.innerHTML = p.upsolveQueue.length
+        ? p.upsolveQueue.slice(0, 6).map(u => `
+            <div class="vault-upsolve-item">
+              <div>
+                <strong>${escape(u.problem)}</strong>
+                <small>${escape(u.pattern)} · ${escape(u.difficulty.toUpperCase())} · ${escape(u.addedAt)}</small>
+              </div>
+              <button type="button" class="vault-quick-btn" data-resolve-upsolve="${escape(u.id)}">✓ Upsolved</button>
+            </div>
+          `).join('')
+        : '<p class="vault-muted">No failed/hinted problems queued. Check "Queue 7-day upsolve" when logging tricky solves.</p>';
+    }
+
+    const prof = vault.programmingProfile;
+    if (ghInput && prof?.githubHandle && !ghInput.value) ghInput.value = prof.githubHandle;
+    if (lcInput && prof?.leetcodeHandle && !lcInput.value) lcInput.value = prof.leetcodeHandle;
+
+    if (syncResultsEl) {
+      if (!prof || (!prof.githubHandle && !prof.leetcodeHandle)) {
+        syncResultsEl.innerHTML = '';
+      } else {
+        const parts: string[] = [];
+        if (prof.leetcodeHandle) {
+          parts.push(`
+            <div class="vault-sync-card">
+              <div class="vault-sync-card-head">
+                <strong>LeetCode · @${escape(prof.leetcodeHandle)}</strong>
+                <button type="button" class="vault-quick-btn is-primary" data-apply-lc-sync>Apply to DSA &amp; Rating</button>
+              </div>
+              <p>Total solved: <b>${prof.leetcodeTotalSolved || 0}</b> (E ${prof.leetcodeEasy || 0} / M ${prof.leetcodeMedium || 0} / H ${prof.leetcodeHard || 0}) · Rating: <b>${prof.leetcodeRating || 'Unrated'}</b> (${prof.leetcodeContests || 0} contests)</p>
+            </div>
+          `);
+        }
+        if (prof.githubHandle) {
+          const reposHtml = (prof.recentRepos || []).map(repo => `
+            <div class="vault-repo-chip">
+              <a href="${escape(safeHref(repo.url))}" target="_blank" rel="noopener noreferrer">${escape(repo.name)}${repo.language ? ` · ${escape(repo.language)}` : ''}</a>
+              <select class="vault-repo-target" data-repo-target="${escape(repo.name)}" aria-label="Choose goal for ${escape(repo.name)}">
+                <option value="typescript">Product / TS</option>
+                <option value="rust">From-Scratch Systems</option>
+                <option value="systems">Databases / DistDB</option>
+                <option value="craft">Code Craft &amp; Tests</option>
+                <option value="ai-engineering">AI Engineering</option>
+                <option value="certs">OSS &amp; Prod Ops</option>
+              </select>
+              <button type="button" class="vault-quick-btn" data-attach-repo="${escape(repo.name)}" data-repo-url="${escape(repo.url)}" data-repo-lang="${escape(repo.language || '')}" data-repo-stars="${repo.stars || 0}">+ Attach</button>
+            </div>
+          `).join('');
+          parts.push(`
+            <div class="vault-sync-card">
+              <div class="vault-sync-card-head">
+                <strong>GitHub · @${escape(prof.githubHandle)}</strong>
+                <small>${prof.githubRepos || 0} public repos${prof.lastSyncedAt ? ` · synced ${escape(prof.lastSyncedAt)}` : ''}</small>
+              </div>
+              <div class="vault-repo-list">${reposHtml || '<span class="vault-muted">No recent public repos found.</span>'}</div>
+            </div>
+          `);
+        }
+        syncResultsEl.innerHTML = parts.join('');
+      }
+    }
+  }
+
+  function applySkillTreeTransform() {
+    const worldEl = document.getElementById('skilltree-world') as HTMLElement | null;
+    const zoomLabel = document.getElementById('st-zoom-label');
+    if (worldEl) {
+      worldEl.style.transform = `translate(${stPanX.toFixed(1)}px, ${stPanY.toFixed(1)}px) scale(${stZoom.toFixed(3)})`;
+    }
+    if (zoomLabel) {
+      zoomLabel.textContent = `${Math.round(stZoom * 100)}%`;
+    }
+  }
+
+  function fitSkillTreeToViewport(branchCat = 'all') {
+    const viewport = document.getElementById('skilltree-viewport') as HTMLElement | null;
+    if (!viewport) return;
+    const vw = viewport.clientWidth || 780;
+    const vh = viewport.clientHeight || 560;
+    const nodes = branchCat === 'all'
+      ? SKILL_TREE_NODES
+      : SKILL_TREE_NODES.filter(n => n.categoryId === branchCat);
+    if (!nodes.length) return;
+
+    const minX = Math.min(...nodes.map(n => n.x)) - 130;
+    const maxX = Math.max(...nodes.map(n => n.x)) + 130;
+    const minY = Math.min(...nodes.map(n => n.y)) - 80;
+    const maxY = Math.max(...nodes.map(n => n.y)) + 80;
+    const spanW = Math.max(320, maxX - minX);
+    const spanH = Math.max(240, maxY - minY);
+
+    stZoom = Math.max(0.36, Math.min(1.05, Math.min((vw - 32) / spanW, (vh - 32) / spanH)));
+    stPanX = (vw - spanW * stZoom) / 2 - minX * stZoom;
+    stPanY = (vh - spanH * stZoom) / 2 - minY * stZoom;
+    applySkillTreeTransform();
+  }
+
+  function centerCanvasOnNode(nodeId: string) {
+    const viewport = document.getElementById('skilltree-viewport') as HTMLElement | null;
+    const spec = SKILL_TREE_BY_ID[nodeId];
+    if (!viewport || !spec) return;
+    const vw = viewport.clientWidth || 780;
+    const vh = viewport.clientHeight || 560;
+    stZoom = Math.max(stZoom, 0.72);
+    stPanX = vw / 2 - spec.x * stZoom;
+    stPanY = vh / 2 - spec.y * stZoom;
+    applySkillTreeTransform();
+  }
+
+  function renderSkillTree(analysis: ReturnType<typeof analyzeVault>) {
+    const worldEl = document.getElementById('skilltree-world') as HTMLElement | null;
+    const inspectorEl = document.getElementById('skilltree-inspector') as HTMLElement | null;
+    if (!worldEl || !inspectorEl) return;
+
+    const prevScroll = inspectorEl.querySelector('.skilltree-tiers-scroll')?.scrollTop || 0;
+    const goalLookup = new Map<string, GoalItem>();
+    vault.categories.forEach(c => c.goals.forEach(g => goalLookup.set(g.id, g)));
+
+    const summary = computeSkillTreeSummary(vault, analysis.byGoalId);
+
+    const checkedEl = document.getElementById('st-stat-checked');
+    const weeklyEl = document.getElementById('st-stat-weekly');
+    const xpEl = document.getElementById('st-stat-xp');
+    const masteredEl = document.getElementById('st-stat-mastered');
+    if (checkedEl) checkedEl.textContent = `${summary.totalChecked} / ${summary.totalItems}`;
+    if (weeklyEl) weeklyEl.textContent = String(summary.weeklyChecked);
+    if (xpEl) xpEl.textContent = `${summary.totalXp.toLocaleString()} XP`;
+    if (masteredEl) masteredEl.textContent = `${summary.masteredCount}/${SKILL_TREE_NODES.length}`;
+
+    worldEl.style.width = `${SKILL_TREE_WORLD.width}px`;
+    worldEl.style.height = `${SKILL_TREE_WORLD.height}px`;
+    worldEl.innerHTML = renderSkillTreeWorldHtml({
+      vault,
+      summary,
+      selectedId: stSelectedId,
+      filterCat: stBranchFilter,
+    });
+
+    if (!stFittedOnce) {
+      stFittedOnce = true;
+      requestAnimationFrame(() => fitSkillTreeToViewport('all'));
+    } else {
+      applySkillTreeTransform();
+    }
+
+    const activeEl = document.activeElement as HTMLElement | null;
+    const searchHadFocus = activeEl?.dataset?.stSearch !== undefined;
+    const selStart = (activeEl as HTMLInputElement | null)?.selectionStart ?? stInspectorQuery.length;
+
+    inspectorEl.innerHTML = renderSkillTreeInspectorHtml({
+      vault,
+      goalLookup,
+      summary,
+      selectedId: stSelectedId,
+      filterMode: stInspectorFilter,
+      query: stInspectorQuery,
+    });
+
+    const newScroll = inspectorEl.querySelector('.skilltree-tiers-scroll') as HTMLElement | null;
+    if (newScroll && prevScroll > 0) newScroll.scrollTop = prevScroll;
+    if (searchHadFocus) {
+      const inp = inspectorEl.querySelector<HTMLInputElement>('[data-st-search]');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(selStart, selStart);
+      }
+    }
+  }
+
+  function render() {
+    const analysis = analyzeVault(vault);
+    renderHero(analysis);
+    renderAnalysis(analysis);
+    renderProgrammingLab(analysis);
+    renderSkillTree(analysis);
+    renderTabs(analysis);
+    renderGoals(analysis);
+    renderMetrics(analysis);
+  }
+
+  function parseDialogNumericInput(raw: string, mode: TrackingMode): number | undefined {
+    const trimmed = raw.trim();
+    if (!trimmed) return undefined;
+    if (mode === 'time_lower') {
+      const secs = parseDurationToSeconds(trimmed);
+      return Number.isFinite(secs) ? secs : undefined;
+    }
+    const cleanNum = Number(trimmed.replace(/[₹,\s]/g, ''));
+    return Number.isFinite(cleanNum) ? cleanNum : undefined;
+  }
+
+  function openDialog(id?: string) {
+    editingId = id || null;
+    const dialog = document.getElementById('vault-dialog') as HTMLDialogElement;
+    const form = document.getElementById('vault-form') as HTMLFormElement;
+    form.reset();
+
+    const catSelect = document.getElementById('vault-category-select') as HTMLSelectElement;
+    catSelect.innerHTML = vault.categories
+      .map(category => `<option value="${escape(category.id)}">${escape(category.title)}</option>`)
+      .join('');
+
+    const item = id ? byId(id) : null;
+    const titleEl = document.getElementById('vault-dialog-title');
+    if (titleEl) titleEl.textContent = item ? 'Edit goal' : 'New goal';
+    const delBtn = document.getElementById('vault-delete') as HTMLElement;
+    if (delBtn) delBtn.hidden = !item;
+
+    const dsaBox = document.getElementById('vault-dsa-customizer') as HTMLElement | null;
+    const hasDsaMeta = Boolean(item && (item.goal.dsaMeta || item.goal.id === 'dsa'));
+    if (dsaBox) dsaBox.hidden = !hasDsaMeta;
+
+    const sysBox = document.getElementById('vault-systems-customizer') as HTMLElement | null;
+    const hasSysMeta = Boolean(item && (item.goal.systemsMeta || item.goal.id === 'rust'));
+    if (sysBox) sysBox.hidden = !hasSysMeta;
+
+    const distBox = document.getElementById('vault-distsys-customizer') as HTMLElement | null;
+    const hasDistMeta = Boolean(item && (item.goal.distSysMeta || item.goal.id === 'systems'));
+    if (distBox) distBox.hidden = !hasDistMeta;
+
+    const athBox = document.getElementById('vault-athletics-customizer') as HTMLElement | null;
+    const hasAthMeta = Boolean(item && item.goal.athleticsMeta);
+    if (athBox) {
+      athBox.hidden = !hasAthMeta;
+      const sport = item?.goal.athleticsMeta?.sport;
+      const isStrength = sport === 'strength_bench' || sport === 'strength_deadlift';
+      athBox.querySelectorAll<HTMLElement>('[data-ath-fields]').forEach(el => {
+        const key = el.dataset.athFields || '';
+        el.hidden = !sport || !(key === sport || (isStrength && key === 'strength'));
+      });
+    }
+
+    if (item) {
+      const g = item.goal;
+      const mode = g.trackingMode || 'counter';
+      (form.elements.namedItem('id') as HTMLInputElement).value = g.id;
+      (form.elements.namedItem('title') as HTMLInputElement).value = g.title;
+      (form.elements.namedItem('category') as HTMLSelectElement).value = item.category.id;
+      (form.elements.namedItem('trackingMode') as HTMLSelectElement).value = mode;
+      (form.elements.namedItem('status') as HTMLSelectElement).value = g.status;
+      (form.elements.namedItem('priority') as HTMLSelectElement).value = g.priority || 'high';
+      (form.elements.namedItem('unit') as HTMLInputElement).value = g.unit || '';
+      (form.elements.namedItem('baselineInput') as HTMLInputElement).value =
+        g.baselineValue !== undefined ? formatMetricValue(g.baselineValue, '', mode === 'time_lower' ? 'time_lower' : 'counter') : '';
+      (form.elements.namedItem('currentInput') as HTMLInputElement).value =
+        g.currentValue !== undefined ? formatMetricValue(g.currentValue, '', mode === 'time_lower' ? 'time_lower' : 'counter') : '';
+      (form.elements.namedItem('targetInput') as HTMLInputElement).value =
+        g.targetValue !== undefined ? formatMetricValue(g.targetValue, '', mode === 'time_lower' ? 'time_lower' : 'counter') : '';
+      (form.elements.namedItem('target') as HTMLInputElement).value = g.target || '';
+      (form.elements.namedItem('deadline') as HTMLInputElement).value = g.deadline || '';
+      (form.elements.namedItem('notes') as HTMLTextAreaElement).value = g.notes || '';
+      (form.elements.namedItem('tasks') as HTMLTextAreaElement).value = (g.tasks || [])
+        .map(t => `${t.done ? '[x] ' : ''}${t.label}`)
+        .join('\n');
+
+      if (hasDsaMeta && g.dsaMeta) {
+        (form.elements.namedItem('dsaEasy') as HTMLInputElement).value = String(g.dsaMeta.difficulty?.easy ?? 0);
+        (form.elements.namedItem('dsaMedium') as HTMLInputElement).value = String(g.dsaMeta.difficulty?.medium ?? 0);
+        (form.elements.namedItem('dsaHard') as HTMLInputElement).value = String(g.dsaMeta.difficulty?.hard ?? 0);
+        (form.elements.namedItem('contestRating') as HTMLInputElement).value = String(g.dsaMeta.contestRating ?? 0);
+        (form.elements.namedItem('contestTarget') as HTMLInputElement).value = String(g.dsaMeta.contestTarget ?? 1900);
+        (form.elements.namedItem('contestsCompleted') as HTMLInputElement).value = String(g.dsaMeta.contestsCompleted ?? 0);
+        (form.elements.namedItem('dsaPatternsText') as HTMLTextAreaElement).value = formatPatternBucketsText(g.dsaMeta.patterns || []);
+        const syncEmhBox = form.elements.namedItem('syncTotalFromEmh') as HTMLInputElement | null;
+        if (syncEmhBox) {
+          const sumEmh = (g.dsaMeta.difficulty?.easy || 0) + (g.dsaMeta.difficulty?.medium || 0) + (g.dsaMeta.difficulty?.hard || 0);
+          syncEmhBox.checked = sumEmh === (g.currentValue || 0);
+        }
+      }
+
+      if (hasSysMeta && g.systemsMeta) {
+        const sm = g.systemsMeta;
+        (form.elements.namedItem('sysStack') as HTMLInputElement).value = sm.primaryStack || '';
+        (form.elements.namedItem('sysPeakMetric') as HTMLInputElement).value = sm.peakMetric || '';
+        (form.elements.namedItem('sysBuildsTarget') as HTMLInputElement).value = String(sm.buildsTarget ?? 2);
+        (form.elements.namedItem('sysLabsDone') as HTMLInputElement).value = String(sm.labsDone ?? 0);
+        (form.elements.namedItem('sysLabsTarget') as HTMLInputElement).value = String(sm.labsTarget ?? 8);
+        (form.elements.namedItem('sysFocusTools') as HTMLInputElement).value = (sm.focusTools || []).join(', ');
+        (form.elements.namedItem('sysBuildsText') as HTMLTextAreaElement).value = formatSystemsBuildsText(sm.builds || []);
+      }
+
+      if (hasDistMeta && g.distSysMeta) {
+        const dm = g.distSysMeta;
+        (form.elements.namedItem('distPmDone') as HTMLInputElement).value = String(dm.postmortemsDone ?? 0);
+        (form.elements.namedItem('distPmTarget') as HTMLInputElement).value = String(dm.postmortemsTarget ?? 10);
+        (form.elements.namedItem('distDesignsTarget') as HTMLInputElement).value = String(dm.designsTarget ?? 2);
+        (form.elements.namedItem('distPeak') as HTMLInputElement).value = dm.peakBenchmark || '';
+        (form.elements.namedItem('distTopicsText') as HTMLTextAreaElement).value = formatPatternBucketsText(dm.topics || []);
+        (form.elements.namedItem('distDesignsText') as HTMLTextAreaElement).value = formatDistSysDesignsText(dm.designs || []);
+      }
+
+      if (hasAthMeta && g.athleticsMeta) {
+        const am = g.athleticsMeta;
+        (form.elements.namedItem('athBodyweightKg') as HTMLInputElement).value = String(am.bodyweightKg ?? 72);
+        (form.elements.namedItem('athFastest1k') as HTMLInputElement).value = am.fastest1kSec ? formatMetricValue(am.fastest1kSec, '', 'time_lower') : '3:58';
+        (form.elements.namedItem('ath5kWkDone') as HTMLInputElement).value = String(am.weeklyKmDone ?? 0);
+        (form.elements.namedItem('ath5kWkTarget') as HTMLInputElement).value = String(am.weeklyKmTarget ?? 35);
+        (form.elements.namedItem('athUltraWkDone') as HTMLInputElement).value = String(am.weeklyKmDone ?? 0);
+        (form.elements.namedItem('athUltraWkTarget') as HTMLInputElement).value = String(am.weeklyKmTarget ?? 65);
+        (form.elements.namedItem('athUltraCumulative') as HTMLInputElement).value = String(am.cumulativeKm ?? 200);
+        (form.elements.namedItem('athFuelingNotes') as HTMLInputElement).value = am.fuelingNotes || '';
+        (form.elements.namedItem('athDailyVol') as HTMLInputElement).value = String(am.dailyVolumeReps ?? 0);
+        (form.elements.namedItem('athDailyVolTarget') as HTMLInputElement).value = String(am.dailyVolumeTarget ?? 150);
+        (form.elements.namedItem('athHsSec') as HTMLInputElement).value = String(am.handstandSec ?? 0);
+        (form.elements.namedItem('athHsTarget') as HTMLInputElement).value = String(am.handstandTargetSec ?? 15);
+        (form.elements.namedItem('athPullupsMax') as HTMLInputElement).value = String(am.pullupsMax ?? 0);
+        (form.elements.namedItem('athPullupsTarget') as HTMLInputElement).value = String(am.pullupsTarget ?? 12);
+        (form.elements.namedItem('athSwimMeters') as HTMLInputElement).value = String(am.continuousMeters ?? 0);
+        (form.elements.namedItem('athSwimTarget') as HTMLInputElement).value = String(am.targetMeters ?? 400);
+        (form.elements.namedItem('athSwimSessions') as HTMLInputElement).value = String(am.poolSessions ?? 0);
+        (form.elements.namedItem('athSwimSessTarget') as HTMLInputElement).value = String(am.targetSessions ?? 24);
+      }
+    }
+
     dialog.showModal();
   }
 
-  function closeDialog() { document.getElementById('vault-dialog').close(); }
+  function closeDialog() {
+    (document.getElementById('vault-dialog') as HTMLDialogElement).close();
+  }
+
+  // Track open/closed <details> across re-renders
+  root.addEventListener('toggle', event => {
+    const details = event.target as HTMLDetailsElement;
+    const goalId = details?.dataset?.goalDetails;
+    if (!goalId) return;
+    if (details.open) openDetailsIds.add(goalId);
+    else openDetailsIds.delete(goalId);
+  }, true);
 
   root.addEventListener('click', event => {
-    const tab = event.target.closest('[data-tab]'); if (tab) { activeCategory = tab.dataset.tab; render(); return; }
-    const edit = event.target.closest('[data-edit]'); if (edit) { openDialog(edit.dataset.edit); return; }
-    const done = event.target.closest('[data-done]'); if (done) { const item = byId(done.dataset.done); item.goal.status = item.goal.status === 'Done' ? 'In progress' : 'Done'; item.goal.progress = item.goal.status === 'Done' ? 100 : Math.min(99, percent(item.goal.progress)); save(); if (haptics && navigator.vibrate) navigator.vibrate([12,20,24]); render(); return; }
-    const move = event.target.closest('[data-move]'); if (move) { const item = byId(move.closest('[data-goal-id]').dataset.goalId), list = item.category.goals, index = list.indexOf(item.goal), next = index + Number(move.dataset.move); if (list[next]) { [list[index], list[next]] = [list[next], list[index]]; save(); render(); } return; }
+    const target = event.target as HTMLElement;
+
+    const jumpCat = target.closest('[data-jump-cat]') as HTMLElement | null;
+    if (jumpCat) {
+      activeCategory = jumpCat.dataset.jumpCat || 'all';
+      activeFocus = 'all';
+      render();
+      document.getElementById('goals')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const focusGoalBtn = target.closest('[data-focus-goal]') as HTMLElement | null;
+    if (focusGoalBtn) {
+      const gId = focusGoalBtn.dataset.focusGoal || '';
+      const found = byId(gId);
+      if (found) {
+        const stEl = document.getElementById('skill-tree');
+        if (stEl?.classList.contains('is-fullscreen')) {
+          stEl.classList.remove('is-fullscreen');
+          document.documentElement.classList.remove('skilltree-lock-scroll');
+          const fsBtnEl = document.getElementById('st-fullscreen-btn');
+          if (fsBtnEl) {
+            fsBtnEl.setAttribute('aria-pressed', 'false');
+            fsBtnEl.textContent = '⛶ Fullscreen';
+          }
+          if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+        activeCategory = found.category.id;
+        activeFocus = 'all';
+        openDetailsIds.add(gId);
+        render();
+        const cardEl = root.querySelector(`[data-goal-id="${CSS.escape(gId)}"]`);
+        cardEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    const tab = target.closest('[data-tab]') as HTMLElement | null;
+    if (tab) {
+      activeCategory = tab.dataset.tab || 'all';
+      render();
+      return;
+    }
+
+    const focusPill = target.closest('[data-focus]') as HTMLElement | null;
+    if (focusPill) {
+      activeFocus = (focusPill.dataset.focus as typeof activeFocus) || 'all';
+      render();
+      return;
+    }
+
+    const edit = target.closest('[data-edit]') as HTMLElement | null;
+    if (edit) {
+      openDialog(edit.dataset.edit);
+      return;
+    }
+
+    const stepBtn = target.closest('[data-step-goal]') as HTMLElement | null;
+    if (stepBtn) {
+      const gId = stepBtn.dataset.stepGoal || '';
+      const step = Number(stepBtn.dataset.step || 0);
+      const found = byId(gId);
+      if (found && Number.isFinite(step)) {
+        applyGoalCheckIn(found.goal, { delta: step });
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const nextBtn = target.closest('[data-complete-next]') as HTMLElement | null;
+    if (nextBtn) {
+      const gId = nextBtn.dataset.completeNext || '';
+      const found = byId(gId);
+      if (found) {
+        const nextTask = found.goal.tasks.find(t => !t.done);
+        if (nextTask) {
+          nextTask.done = true;
+          if (!found.goal.logs) found.goal.logs = [];
+          found.goal.logs.unshift({
+            date: new Date().toISOString().slice(0, 10),
+            display: `Completed "${nextTask.label}"`,
+          });
+          syncGoalDerivedFields(found.goal);
+          save();
+          if (haptics && navigator.vibrate) navigator.vibrate([12, 20]);
+          render();
+        }
+      }
+      return;
+    }
+
+    const done = target.closest('[data-done]') as HTMLElement | null;
+    if (done) {
+      const item = byId(done.dataset.done || '');
+      if (item) {
+        const markDone = item.goal.status !== 'Done';
+        item.goal.status = markDone ? 'Done' : 'In progress';
+        if (markDone) {
+          if (item.goal.targetValue !== undefined && item.goal.trackingMode !== 'composite') {
+            item.goal.currentValue = item.goal.targetValue;
+          }
+          item.goal.tasks.forEach(t => { t.done = true; });
+        }
+        syncGoalDerivedFields(item.goal);
+        if (!markDone && item.goal.progress >= 100) item.goal.progress = 90;
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([12, 20, 24]);
+        render();
+      }
+      return;
+    }
+
+    const resolveUpsolveBtn = target.closest('[data-resolve-upsolve]') as HTMLElement | null;
+    if (resolveUpsolveBtn) {
+      const uId = resolveUpsolveBtn.dataset.resolveUpsolve || '';
+      const dsaFound = byId('dsa');
+      if (dsaFound) {
+        resolveUpsolveItem(dsaFound.goal, uId);
+        save();
+        render();
+      }
+      return;
+    }
+
+    const removeArtBtn = target.closest('[data-remove-artifact]') as HTMLElement | null;
+    if (removeArtBtn) {
+      const gId = removeArtBtn.dataset.removeArtifact || '';
+      const aId = removeArtBtn.dataset.artifactId || '';
+      const found = byId(gId);
+      if (found) {
+        removeGoalArtifact(found.goal, aId);
+        save();
+        render();
+      }
+      return;
+    }
+
+    const cycleDistBtn = target.closest('[data-cycle-dist-design]') as HTMLElement | null;
+    if (cycleDistBtn) {
+      const dId = cycleDistBtn.dataset.cycleDistDesign || '';
+      const found = byId('systems');
+      if (found) {
+        cycleDistSysDesignStatus(found.goal, dId);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const distPmBtn = target.closest('[data-dist-pm]') as HTMLElement | null;
+    if (distPmBtn) {
+      const delta = Number(distPmBtn.dataset.distPm || 0);
+      const found = byId('systems');
+      if (found && Number.isFinite(delta)) {
+        logDistSysPostmortem(found.goal, delta > 0 ? 'Production incident study' : '', delta);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const distDrillBtn = target.closest('[data-dist-drill]') as HTMLElement | null;
+    if (distDrillBtn) {
+      const sign = Number(distDrillBtn.dataset.distDrill || 1);
+      const cardEl = distDrillBtn.closest('[data-goal-id]');
+      const topicSel = cardEl?.querySelector('[data-dist-topic]') as HTMLSelectElement | null;
+      const countInput = cardEl?.querySelector('[data-dist-count]') as HTMLInputElement | null;
+      const qty = Math.max(1, Math.round(Number(countInput?.value || 1) || 1));
+      const found = byId('systems');
+      if (found && topicSel) {
+        logDistSysDrill(found.goal, topicSel.value, sign > 0 ? qty : -1);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const cycleBuildBtn = target.closest('[data-cycle-sys-build]') as HTMLElement | null;
+    if (cycleBuildBtn) {
+      const buildId = cycleBuildBtn.dataset.cycleSysBuild || '';
+      const found = byId('rust');
+      if (found) {
+        cycleSystemsBuildStatus(found.goal, buildId);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const sysLabBtn = target.closest('[data-sys-lab]') as HTMLElement | null;
+    if (sysLabBtn) {
+      const delta = Number(sysLabBtn.dataset.sysLab || 0);
+      const found = byId('rust');
+      if (found && Number.isFinite(delta)) {
+        adjustSystemsLabs(found.goal, delta);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const athDeltaBtn = target.closest('[data-ath-delta]') as HTMLElement | null;
+    if (athDeltaBtn) {
+      const gId = athDeltaBtn.dataset.athDelta || '';
+      const field = athDeltaBtn.dataset.athField as keyof AthleticsTelemetry | undefined;
+      const amt = Number(athDeltaBtn.dataset.athAmt || 0);
+      const found = byId(gId);
+      if (found && field && Number.isFinite(amt)) {
+        const cur = Number((found.goal.athleticsMeta as any)?.[field] ?? 0);
+        const nextVal = Math.max(0, cur + amt);
+        const unitLabel = field === 'handstandSec' ? 's HS'
+          : field === 'pullupsMax' ? ' pull-ups'
+          : field === 'continuousMeters' ? 'm swim'
+          : field === 'poolSessions' ? ' pool sessions'
+          : field === 'dailyVolumeReps' ? ' today GtG reps'
+          : ' km wk';
+        updateAthleticsTelemetry(found.goal, { [field]: nextVal } as Partial<AthleticsTelemetry>, `${nextVal}${unitLabel}`);
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+        render();
+      }
+      return;
+    }
+
+    const runAdjBtn = target.closest('[data-run-adjust]') as HTMLElement | null;
+    if (runAdjBtn) {
+      const gId = runAdjBtn.dataset.runAdjust || '';
+      const secDelta = Number(runAdjBtn.dataset.runSec || 0);
+      const found = byId(gId);
+      if (found && Number.isFinite(secDelta)) {
+        const nextSec = Math.max(900, (found.goal.currentValue || found.goal.baselineValue || 1425) + secDelta);
+        applyGoalCheckIn(found.goal, { numericValue: nextSec, note: `${secDelta}s PR step` });
+        save();
+        if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+        render();
+      }
+      return;
+    }
+
+    const dsaQuickBtn = target.closest('[data-dsa-quick]') as HTMLElement | null;
+    if (dsaQuickBtn) {
+      const diff = (dsaQuickBtn.dataset.dsaQuick || 'medium') as DsaDifficulty;
+      const cardEl = dsaQuickBtn.closest('[data-goal-id]');
+      const patternSel = cardEl?.querySelector('[data-dsa-card-pattern]') as HTMLSelectElement | null;
+      const countInput = cardEl?.querySelector('[data-dsa-card-count]') as HTMLInputElement | null;
+      const count = Math.max(1, Math.round(Number(countInput?.value || 1) || 1));
+      const patternId = patternSel?.value || 'arrays';
+      logDsaPractice(vault, { count, patternId, difficulty: diff, syncWeekly: true });
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([10, 15]);
+      render();
+      return;
+    }
+
+    const dsaUndoBtn = target.closest('[data-dsa-undo]') as HTMLElement | null;
+    if (dsaUndoBtn) {
+      undoDsaSolve(vault, true);
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([8, 12]);
+      render();
+      return;
+    }
+
+    const applyLcBtn = target.closest('[data-apply-lc-sync]') as HTMLElement | null;
+    if (applyLcBtn) {
+      const prof = vault.programmingProfile;
+      if (prof) {
+        const dsaFound = byId('dsa');
+        if (dsaFound) {
+          if (prof.leetcodeTotalSolved && prof.leetcodeTotalSolved > (dsaFound.goal.currentValue || 0)) {
+            dsaFound.goal.currentValue = prof.leetcodeTotalSolved;
+          }
+          if (dsaFound.goal.dsaMeta) {
+            dsaFound.goal.dsaMeta.difficulty = {
+              easy: Math.max(dsaFound.goal.dsaMeta.difficulty.easy, prof.leetcodeEasy || 0),
+              medium: Math.max(dsaFound.goal.dsaMeta.difficulty.medium, prof.leetcodeMedium || 0),
+              hard: Math.max(dsaFound.goal.dsaMeta.difficulty.hard, prof.leetcodeHard || 0),
+            };
+          }
+          if (prof.leetcodeRating && prof.leetcodeRating > 0) {
+            logContestCheckIn(dsaFound.goal, {
+              rating: prof.leetcodeRating,
+              contestsCount: prof.leetcodeContests || undefined,
+              note: `Synced @${prof.leetcodeHandle || 'leetcode'}`,
+            });
+          } else {
+            syncGoalDerivedFields(dsaFound.goal);
+          }
+        }
+        save();
+        render();
+      }
+      return;
+    }
+
+    const attachRepoBtn = target.closest('[data-attach-repo]') as HTMLElement | null;
+    if (attachRepoBtn) {
+      const repoName = attachRepoBtn.dataset.attachRepo || '';
+      const repoUrl = attachRepoBtn.dataset.repoUrl || '';
+      const repoLang = attachRepoBtn.dataset.repoLang || '';
+      const repoStars = Number(attachRepoBtn.dataset.repoStars || 0);
+      const selectEl = root.querySelector(`[data-repo-target="${CSS.escape(repoName)}"]`) as HTMLSelectElement | null;
+      const targetGoalId = selectEl?.value || 'typescript';
+      const found = byId(targetGoalId);
+      if (found && repoName && repoUrl) {
+        addGoalArtifact(found.goal, {
+          title: repoName,
+          kind: 'repo',
+          url: repoUrl,
+          metric: `${repoLang ? repoLang + ' · ' : ''}${repoStars}★`,
+        });
+        openDetailsIds.add(targetGoalId);
+        save();
+        render();
+      }
+      return;
+    }
+
+    const move = target.closest('[data-move]') as HTMLElement | null;
+    if (move) {
+      const goalEl = move.closest('[data-goal-id]') as HTMLElement | null;
+      const item = goalEl ? byId(goalEl.dataset.goalId || '') : null;
+      if (item) {
+        const list = item.category.goals;
+        const idx = list.indexOf(item.goal);
+        const nextIdx = idx + Number(move.dataset.move);
+        if (list[nextIdx]) {
+          [list[idx], list[nextIdx]] = [list[nextIdx], list[idx]];
+          save();
+          render();
+        }
+      }
+      return;
+    }
   });
 
-  document.getElementById('vault-search').addEventListener('input', event => { query = event.target.value.toLowerCase().trim(); renderGoals(); });
-  document.getElementById('vault-add-goal').addEventListener('click', () => openDialog());
-  document.getElementById('vault-add-first').addEventListener('click', () => openDialog());
-  document.getElementById('vault-close').addEventListener('click', closeDialog);
-  document.getElementById('vault-cancel').addEventListener('click', closeDialog);
-  document.getElementById('vault-motion').addEventListener('click', event => { haptics = !haptics; event.currentTarget.setAttribute('aria-pressed', String(haptics)); event.currentTarget.textContent = haptics ? 'Motion: on' : 'Motion: calm'; });
-  document.getElementById('vault-form').elements.progress.addEventListener('input', event => document.getElementById('vault-progress-output').textContent = event.target.value + '%');
-  document.getElementById('vault-form').addEventListener('submit', event => {
-    event.preventDefault(); const form = event.currentTarget, data = Object.fromEntries(new FormData(form).entries()), targetCategory = vault.categories.find(category => category.id === data.category);
-    const goal = { id:data.id || 'goal-' + Date.now(), title:data.title, target:data.target, current:data.current, deadline:data.deadline, status:data.status, progress:Number(data.progress), notes:data.notes, tasks:String(data.tasks || '').split('\n').map(task => task.trim()).filter(Boolean) };
-    if (editingId) { const old = byId(editingId); const oldIndex = old.category.goals.indexOf(old.goal); old.category.goals.splice(oldIndex, 1); targetCategory.goals.splice(oldIndex, 0, goal); } else targetCategory.goals.push(goal);
-    save(); closeDialog(); render();
+  root.addEventListener('change', event => {
+    const target = event.target as HTMLInputElement;
+    if (target.dataset?.toggleTask) {
+      const goalId = target.dataset.toggleTask;
+      const taskId = target.dataset.taskId;
+      const item = byId(goalId);
+      if (item) {
+        const t = item.goal.tasks.find(tk => tk.id === taskId);
+        if (t) {
+          t.done = target.checked;
+          if (!item.goal.logs) item.goal.logs = [];
+          item.goal.logs.unshift({
+            date: new Date().toISOString().slice(0, 10),
+            display: `${t.done ? 'Checked' : 'Unchecked'}: ${t.label}`,
+          });
+          item.goal.logs = item.goal.logs.slice(0, 30);
+          if (!t.done && item.goal.status === 'Done') item.goal.status = 'In progress';
+          syncGoalDerivedFields(item.goal);
+          save();
+          render();
+        }
+      }
+    }
   });
-  document.getElementById('vault-delete').addEventListener('click', () => { if (!editingId || !confirm('Delete this goal?')) return; const item = byId(editingId); item.category.goals.splice(item.category.goals.indexOf(item.goal), 1); save(); closeDialog(); render(); });
-  document.getElementById('vault-metrics').addEventListener('change', event => { const id = event.target.dataset.metric; if (!id) return; const metric = vault.weeklyMetrics.find(item => item.id === id); metric.value = Math.max(0, Number(event.target.value) || 0); save(); renderMetrics(); });
-  document.getElementById('vault-export').addEventListener('click', () => { const file = new Blob([JSON.stringify(vault, null, 2)], { type:'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = 'ambition-vault.json'; link.click(); URL.revokeObjectURL(link.href); });
-  document.getElementById('vault-import').addEventListener('change', event => { const file = event.target.files && event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const imported = JSON.parse(String(reader.result)); if (!Array.isArray(imported.categories)) throw new Error('Invalid file'); vault = imported; save(); activeCategory = 'all'; render(); } catch { alert('That JSON file does not look like an Ambition Vault export.'); } }; reader.readAsText(file); event.target.value = ''; });
-  document.getElementById('vault-reset').addEventListener('click', () => { if (confirm('Restore the original starter plan? Your local edits will be replaced.')) { vault = clone(seed); save(); activeCategory = 'all'; render(); } });
-  document.addEventListener('keydown', event => { if (event.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { event.preventDefault(); document.getElementById('vault-search').focus(); } if (event.key.toLowerCase() === 'n' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { event.preventDefault(); openDialog(); } });
 
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.12 });
-  document.querySelectorAll('.vault-reveal').forEach(element => observer.observe(element));
-  countdown(); render();
+  root.addEventListener('submit', async event => {
+    const form = event.target as HTMLFormElement;
+
+    if (form.id === 'vault-dsa-log-form') {
+      event.preventDefault();
+      const fd = new FormData(form);
+      const count = Number(fd.get('count') || 1);
+      const patternId = String(fd.get('patternId') || 'arrays');
+      const difficulty = (String(fd.get('difficulty') || 'medium') as DsaDifficulty);
+      const problemName = String(fd.get('problemName') || '');
+      const needsUpsolve = form.querySelector<HTMLInputElement>('input[name="needsUpsolve"]')?.checked ?? false;
+      const syncWeekly = form.querySelector<HTMLInputElement>('input[name="syncWeekly"]')?.checked ?? true;
+
+      logDsaPractice(vault, { count, patternId, difficulty, problemName, needsUpsolve, syncWeekly });
+      form.reset();
+      const countInput = form.elements.namedItem('count') as HTMLInputElement | null;
+      if (countInput) countInput.value = '1';
+      const syncBox = form.elements.namedItem('syncWeekly') as HTMLInputElement | null;
+      if (syncBox) syncBox.checked = true;
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+      render();
+      return;
+    }
+
+    const logContestGoalId = form?.dataset?.logContest;
+    if (logContestGoalId) {
+      event.preventDefault();
+      const found = byId(logContestGoalId);
+      if (!found) return;
+      const fd = new FormData(form);
+      const rating = Number(fd.get('rating') || 0);
+      if (!Number.isFinite(rating) || rating <= 0) return;
+      const solvedRaw = String(fd.get('solved') || '').trim();
+      const solved = solvedRaw ? Number(solvedRaw) : undefined;
+      logContestCheckIn(found.goal, { rating, solved });
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+      render();
+      return;
+    }
+
+    const addSysBuildGoalId = form?.dataset?.addSysBuild;
+    if (addSysBuildGoalId) {
+      event.preventDefault();
+      const found = byId(addSysBuildGoalId);
+      if (!found) return;
+      const fd = new FormData(form);
+      addSystemsBuild(found.goal, {
+        name: String(fd.get('name') || ''),
+        stack: String(fd.get('stack') || 'C++ / Rust'),
+        benchmark: String(fd.get('benchmark') || ''),
+        status: 'building',
+      });
+      form.reset();
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+      render();
+      return;
+    }
+
+    const addDistDesignGoalId = form?.dataset?.addDistDesign;
+    if (addDistDesignGoalId) {
+      event.preventDefault();
+      const found = byId(addDistDesignGoalId);
+      if (!found) return;
+      const fd = new FormData(form);
+      addDistSysDesign(found.goal, {
+        name: String(fd.get('name') || ''),
+        components: String(fd.get('components') || 'Postgres · Redis'),
+        benchmark: String(fd.get('benchmark') || ''),
+        status: 'designing',
+      });
+      form.reset();
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+      render();
+      return;
+    }
+
+    const logStrengthGoalId = form?.dataset?.logStrengthSet;
+    if (logStrengthGoalId) {
+      event.preventDefault();
+      const found = byId(logStrengthGoalId);
+      if (!found) return;
+      const fd = new FormData(form);
+      const weightKg = Number(fd.get('weight') || 0);
+      const reps = Number(fd.get('reps') || 1);
+      if (!Number.isFinite(weightKg) || weightKg <= 0) return;
+      logStrengthSet(found.goal, { weightKg, reps });
+      form.reset();
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([14, 20]);
+      render();
+      return;
+    }
+
+    if (form.id === 'vault-log-incident-form') {
+      event.preventDefault();
+      const fd = new FormData(form);
+      const goalId = String(fd.get('goalId') || 'systems');
+      const note = String(fd.get('note') || '').trim();
+      const found = byId(goalId);
+      if (found && note) {
+        if (goalId === 'systems' && found.goal.distSysMeta) {
+          logDistSysPostmortem(found.goal, note, 1);
+        } else {
+          addGoalArtifact(found.goal, {
+            title: `Postmortem: ${note}`,
+            kind: 'incident',
+            url: '/incidents/',
+            metric: 'Failure engineering study',
+          });
+        }
+        openDetailsIds.add(goalId);
+        form.reset();
+        save();
+        render();
+      }
+      return;
+    }
+
+    if (form.id === 'vault-sync-form') {
+      event.preventDefault();
+      const fd = new FormData(form);
+      const githubHandle = String(fd.get('githubHandle') || '').trim();
+      const leetcodeHandle = String(fd.get('leetcodeHandle') || '').trim();
+      const statusEl = document.getElementById('vault-sync-status');
+      const btnEl = document.getElementById('vault-sync-btn') as HTMLButtonElement | null;
+
+      if (!githubHandle && !leetcodeHandle) return;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Syncing…';
+      }
+      if (statusEl) statusEl.textContent = 'Fetching public GitHub & LeetCode telemetry…';
+
+      try {
+        const res = await fetch('/api/ambition/sync-programming', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ githubHandle, leetcodeHandle }),
+        });
+        const data = await res.json();
+        vault.programmingProfile = {
+          githubHandle: data.github?.handle || githubHandle || vault.programmingProfile?.githubHandle,
+          leetcodeHandle: data.leetcode?.handle || leetcodeHandle || vault.programmingProfile?.leetcodeHandle,
+          lastSyncedAt: data.syncedAt || new Date().toISOString().slice(0, 10),
+          githubRepos: data.github?.publicRepos,
+          githubFollowers: data.github?.followers,
+          recentRepos: data.github?.recentRepos || vault.programmingProfile?.recentRepos,
+          leetcodeTotalSolved: data.leetcode?.totalSolved,
+          leetcodeEasy: data.leetcode?.easy,
+          leetcodeMedium: data.leetcode?.medium,
+          leetcodeHard: data.leetcode?.hard,
+          leetcodeRating: data.leetcode?.rating,
+          leetcodeContests: data.leetcode?.contests,
+        };
+        save();
+        if (statusEl) {
+          statusEl.textContent = data.errors?.length
+            ? `Synced with notices: ${data.errors.join(' ')}`
+            : `Synced cleanly on ${vault.programmingProfile.lastSyncedAt}.`;
+        }
+        render();
+      } catch {
+        if (statusEl) statusEl.textContent = 'Could not reach sync endpoint. Local tracking remains untouched.';
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Sync live';
+        }
+      }
+      return;
+    }
+
+    const attachGoalId = form?.dataset?.attachArtifact;
+    if (attachGoalId) {
+      event.preventDefault();
+      const item = byId(attachGoalId);
+      if (!item) return;
+      const fd = new FormData(form);
+      addGoalArtifact(item.goal, {
+        title: String(fd.get('title') || ''),
+        kind: (String(fd.get('kind') || 'repo') as ArtifactKind),
+        url: String(fd.get('url') || ''),
+        metric: String(fd.get('metric') || ''),
+      });
+      openDetailsIds.add(attachGoalId);
+      save();
+      render();
+      return;
+    }
+
+    const goalId = form?.dataset?.quickLog;
+    if (!goalId) return;
+    event.preventDefault();
+    const item = byId(goalId);
+    if (!item) return;
+
+    const input = form.elements.namedItem('val') as HTMLInputElement;
+    const mode = item.goal.trackingMode || 'counter';
+    const numeric = parseDialogNumericInput(input.value, mode);
+    if (numeric === undefined) {
+      input.focus();
+      return;
+    }
+
+    applyGoalCheckIn(item.goal, { numericValue: numeric });
+    save();
+    if (haptics && navigator.vibrate) navigator.vibrate([12, 18]);
+    render();
+  });
+
+  document.getElementById('vault-search')?.addEventListener('input', event => {
+    query = (event.target as HTMLInputElement).value.toLowerCase().trim();
+    const analysis = analyzeVault(vault);
+    renderGoals(analysis);
+  });
+
+  document.getElementById('vault-sort')?.addEventListener('change', event => {
+    activeSort = (event.target as HTMLSelectElement).value as typeof activeSort;
+    const analysis = analyzeVault(vault);
+    renderGoals(analysis);
+  });
+
+  document.getElementById('vault-add-goal')?.addEventListener('click', () => openDialog());
+  document.getElementById('vault-add-first')?.addEventListener('click', () => openDialog());
+  document.getElementById('vault-close')?.addEventListener('click', closeDialog);
+  document.getElementById('vault-cancel')?.addEventListener('click', closeDialog);
+
+  document.getElementById('vault-motion')?.addEventListener('click', event => {
+    haptics = !haptics;
+    const btn = event.currentTarget as HTMLButtonElement;
+    btn.setAttribute('aria-pressed', String(haptics));
+    btn.textContent = haptics ? 'Motion: on' : 'Motion: calm';
+  });
+
+  document.getElementById('vault-form')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const fd = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const targetCategory = vault.categories.find(category => category.id === fd.category) || vault.categories[0];
+    const mode = (fd.trackingMode as TrackingMode) || 'counter';
+
+    const existing = editingId ? byId(editingId) : null;
+    const existingTasks = existing?.goal.tasks || [];
+
+    const tasks: GoalTask[] = String(fd.tasks || '')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map((line, i) => {
+        const isChecked = /^\[x\]\s*/i.test(line);
+        const label = line.replace(/^\[[x ]\]\s*/i, '').trim();
+        const matchedOld = existingTasks.find(et => et.label === label);
+        return {
+          id: matchedOld?.id || `t-${Date.now()}-${i}`,
+          label,
+          done: isChecked,
+          weight: matchedOld?.weight,
+        };
+      });
+
+    const baselineValue = parseDialogNumericInput(fd.baselineInput || '', mode);
+    let currentValue = parseDialogNumericInput(fd.currentInput || '', mode);
+    const targetValue = parseDialogNumericInput(fd.targetInput || '', mode);
+
+    let nextDsaMeta = existing?.goal.dsaMeta;
+    if (existing?.goal && (existing.goal.dsaMeta || existing.goal.id === 'dsa')) {
+      const prevMeta = existing.goal.dsaMeta;
+      const easy = Math.max(0, Number(fd.dsaEasy || 0));
+      const medium = Math.max(0, Number(fd.dsaMedium || 0));
+      const hard = Math.max(0, Number(fd.dsaHard || 0));
+      const parsedPatterns = parsePatternBucketsText(fd.dsaPatternsText || '', prevMeta?.patterns || []);
+      const syncFromEmh = form.querySelector<HTMLInputElement>('input[name="syncTotalFromEmh"]')?.checked ?? false;
+      if (syncFromEmh && (easy + medium + hard > 0 || (currentValue || 0) === 0)) {
+        currentValue = easy + medium + hard;
+      }
+      nextDsaMeta = {
+        difficulty: { easy, medium, hard },
+        patterns: parsedPatterns.length > 0 ? parsedPatterns : (prevMeta?.patterns || []),
+        upsolveQueue: prevMeta?.upsolveQueue || [],
+        contestBaseline: prevMeta?.contestBaseline ?? 1400,
+        contestRating: Math.max(0, Number(fd.contestRating || 0)),
+        contestTarget: Math.max(800, Number(fd.contestTarget || prevMeta?.contestTarget || 1900)),
+        contestStretch: prevMeta?.contestStretch ?? 2050,
+        contestsCompleted: Math.max(0, Number(fd.contestsCompleted || 0)),
+      };
+    }
+
+    let nextSysMeta = existing?.goal.systemsMeta;
+    if (existing?.goal && (existing.goal.systemsMeta || existing.goal.id === 'rust')) {
+      const prevSys = existing.goal.systemsMeta;
+      const focusTools = String(fd.sysFocusTools || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      nextSysMeta = {
+        primaryStack: String(fd.sysStack || '').trim() || 'C++20 & Rust',
+        focusTools,
+        buildsTarget: Math.max(1, Number(fd.sysBuildsTarget || 2)),
+        labsDone: Math.max(0, Number(fd.sysLabsDone || 0)),
+        labsTarget: Math.max(1, Number(fd.sysLabsTarget || 8)),
+        peakMetric: String(fd.sysPeakMetric || '').trim() || undefined,
+        builds: parseSystemsBuildsText(fd.sysBuildsText || '', prevSys?.builds || []),
+      };
+    }
+
+    let nextDistMeta = existing?.goal.distSysMeta;
+    if (existing?.goal && (existing.goal.distSysMeta || existing.goal.id === 'systems')) {
+      const prevDist = existing.goal.distSysMeta;
+      const parsedTopics = parsePatternBucketsText(fd.distTopicsText || '', prevDist?.topics || []);
+      nextDistMeta = {
+        topics: parsedTopics.length > 0 ? parsedTopics : (prevDist?.topics || []),
+        postmortemsDone: Math.max(0, Number(fd.distPmDone || 0)),
+        postmortemsTarget: Math.max(1, Number(fd.distPmTarget || 10)),
+        designsTarget: Math.max(1, Number(fd.distDesignsTarget || 2)),
+        peakBenchmark: String(fd.distPeak || '').trim() || undefined,
+        designs: parseDistSysDesignsText(fd.distDesignsText || '', prevDist?.designs || []),
+      };
+    }
+
+    let nextAthMeta = existing?.goal.athleticsMeta;
+    if (existing?.goal?.athleticsMeta) {
+      const prevAth = existing.goal.athleticsMeta;
+      const fastest1kParsed = parseDurationToSeconds(fd.athFastest1k || '');
+      nextAthMeta = {
+        ...prevAth,
+        bodyweightKg: Math.max(35, Number(fd.athBodyweightKg || prevAth.bodyweightKg || 72)),
+        fastest1kSec: fastest1kParsed ?? prevAth.fastest1kSec,
+        weeklyKmDone: prevAth.sport === 'run_5k'
+          ? Math.max(0, Number(fd.ath5kWkDone || 0))
+          : prevAth.sport === 'run_ultra'
+            ? Math.max(0, Number(fd.athUltraWkDone || 0))
+            : prevAth.weeklyKmDone,
+        weeklyKmTarget: prevAth.sport === 'run_5k'
+          ? Math.max(1, Number(fd.ath5kWkTarget || 35))
+          : prevAth.sport === 'run_ultra'
+            ? Math.max(1, Number(fd.athUltraWkTarget || 65))
+            : prevAth.weeklyKmTarget,
+        cumulativeKm: Math.max(0, Number(fd.athUltraCumulative ?? prevAth.cumulativeKm ?? 200)),
+        fuelingNotes: String(fd.athFuelingNotes ?? prevAth.fuelingNotes ?? '').trim() || undefined,
+        dailyVolumeReps: Math.max(0, Number(fd.athDailyVol ?? prevAth.dailyVolumeReps ?? 0)),
+        dailyVolumeTarget: Math.max(10, Number(fd.athDailyVolTarget ?? prevAth.dailyVolumeTarget ?? 150)),
+        handstandSec: Math.max(0, Number(fd.athHsSec ?? prevAth.handstandSec ?? 0)),
+        handstandTargetSec: Math.max(1, Number(fd.athHsTarget ?? prevAth.handstandTargetSec ?? 15)),
+        pullupsMax: Math.max(0, Number(fd.athPullupsMax ?? prevAth.pullupsMax ?? 0)),
+        pullupsTarget: Math.max(1, Number(fd.athPullupsTarget ?? prevAth.pullupsTarget ?? 12)),
+        continuousMeters: Math.max(0, Number(fd.athSwimMeters ?? prevAth.continuousMeters ?? 0)),
+        targetMeters: Math.max(25, Number(fd.athSwimTarget ?? prevAth.targetMeters ?? 400)),
+        poolSessions: Math.max(0, Number(fd.athSwimSessions ?? prevAth.poolSessions ?? 0)),
+        targetSessions: Math.max(1, Number(fd.athSwimSessTarget ?? prevAth.targetSessions ?? 24)),
+      };
+    }
+
+    const goal: GoalItem = {
+      ...(existing?.goal || {}),
+      id: fd.id || `goal-${Date.now()}`,
+      title: fd.title.trim(),
+      trackingMode: mode,
+      unit: fd.unit.trim() || undefined,
+      baselineValue,
+      currentValue,
+      targetValue,
+      target: fd.target.trim() || (targetValue !== undefined ? formatMetricValue(targetValue, fd.unit.trim(), mode) : ''),
+      current: '',
+      deadline: fd.deadline,
+      status: fd.status as GoalStatus,
+      priority: (fd.priority as GoalItem['priority']) || 'high',
+      progress: existing?.goal.progress || 0,
+      notes: fd.notes,
+      tasks,
+      logs: existing?.goal.logs || [],
+      dsaMeta: nextDsaMeta,
+      systemsMeta: nextSysMeta,
+      distSysMeta: nextDistMeta,
+      athleticsMeta: nextAthMeta,
+    };
+
+    syncGoalDerivedFields(goal);
+
+    if (existing) {
+      const oldIndex = existing.category.goals.indexOf(existing.goal);
+      existing.category.goals.splice(oldIndex, 1);
+      targetCategory.goals.splice(oldIndex, 0, goal);
+    } else {
+      targetCategory.goals.push(goal);
+    }
+
+    save();
+    closeDialog();
+    render();
+  });
+
+  document.getElementById('vault-delete')?.addEventListener('click', () => {
+    if (!editingId || !confirm('Delete this goal?')) return;
+    const item = byId(editingId);
+    if (item) {
+      item.category.goals.splice(item.category.goals.indexOf(item.goal), 1);
+      save();
+      closeDialog();
+      render();
+    }
+  });
+
+  document.getElementById('vault-metrics')?.addEventListener('change', event => {
+    const input = event.target as HTMLInputElement;
+    const id = input.dataset.metric;
+    if (!id) return;
+    const metric = vault.weeklyMetrics.find(item => item.id === id);
+    if (metric) {
+      metric.value = Math.max(0, Number(input.value) || 0);
+      save();
+      render();
+    }
+  });
+
+  document.getElementById('vault-commit-week')?.addEventListener('click', () => {
+    if (!confirm('Roll this week’s numbers into history and reset the weekly counters to 0?')) return;
+    vault.weeklyMetrics.forEach(m => {
+      m.history = m.history.slice(-7).concat([m.value || 0]);
+      m.value = 0;
+    });
+    save();
+    render();
+  });
+
+  document.getElementById('vault-export')?.addEventListener('click', () => {
+    const file = new Blob([JSON.stringify(vault, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = 'ambition-vault.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  document.getElementById('vault-import')?.addEventListener('change', event => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result));
+        if (!Array.isArray(imported.categories)) throw new Error('Invalid file');
+        vault = normalizeVault(imported, seed);
+        vault.categories.forEach(cat => cat.goals.forEach(g => syncGoalDerivedFields(g)));
+        save();
+        activeCategory = 'all';
+        activeFocus = 'all';
+        render();
+      } catch {
+        alert('That JSON file does not look like an Ambition Vault export.');
+      }
+    };
+    reader.readAsText(file);
+    input.value = '';
+  });
+
+  document.getElementById('vault-reset')?.addEventListener('click', () => {
+    if (confirm('Restore the personalized starter plan? Your local edits will be replaced.')) {
+      vault = normalizeVault(seed, seed);
+      vault.categories.forEach(cat => cat.goals.forEach(g => syncGoalDerivedFields(g)));
+      save();
+      activeCategory = 'all';
+      activeFocus = 'all';
+      openDetailsIds.clear();
+      render();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+    if (event.key === '/') {
+      event.preventDefault();
+      document.getElementById('vault-search')?.focus();
+    }
+    if (event.key.toLowerCase() === 'n') {
+      event.preventDefault();
+      openDialog();
+    }
+  });
+
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  document.querySelectorAll('.vault-reveal').forEach(el => observer.observe(el));
+
+  // Skill Tree Canvas drag-to-pan, pinch/zoom & checklist wiring
+  (() => {
+    const viewport = document.getElementById('skilltree-viewport');
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let startY = 0;
+    let origX = 0;
+    let origY = 0;
+
+    viewport?.addEventListener('pointerdown', event => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-st-node]')) return;
+      dragging = true;
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      origX = stPanX;
+      origY = stPanY;
+      viewport.classList.add('is-dragging');
+      viewport.setPointerCapture(event.pointerId);
+    });
+
+    viewport?.addEventListener('pointermove', event => {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      stPanX = origX + dx;
+      stPanY = origY + dy;
+      applySkillTreeTransform();
+    });
+
+    const endDrag = () => {
+      dragging = false;
+      viewport?.classList.remove('is-dragging');
+    };
+    viewport?.addEventListener('pointerup', endDrag);
+    viewport?.addEventListener('pointercancel', endDrag);
+
+    viewport?.addEventListener('wheel', event => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const factor = event.deltaY < 0 ? 1.1 : 0.9;
+      const nextZoom = Math.max(0.36, Math.min(1.45, stZoom * factor));
+      const rect = viewport.getBoundingClientRect();
+      const mx = event.clientX - rect.left;
+      const my = event.clientY - rect.top;
+      stPanX = mx - ((mx - stPanX) / stZoom) * nextZoom;
+      stPanY = my - ((my - stPanY) / stZoom) * nextZoom;
+      stZoom = nextZoom;
+      applySkillTreeTransform();
+    }, { passive: false });
+
+    document.getElementById('st-zoom-in')?.addEventListener('click', () => {
+      const vp = document.getElementById('skilltree-viewport');
+      const cx = (vp?.clientWidth || 780) / 2;
+      const cy = (vp?.clientHeight || 560) / 2;
+      const next = Math.min(1.45, stZoom * 1.18);
+      stPanX = cx - ((cx - stPanX) / stZoom) * next;
+      stPanY = cy - ((cy - stPanY) / stZoom) * next;
+      stZoom = next;
+      applySkillTreeTransform();
+    });
+
+    document.getElementById('st-zoom-out')?.addEventListener('click', () => {
+      const vp = document.getElementById('skilltree-viewport');
+      const cx = (vp?.clientWidth || 780) / 2;
+      const cy = (vp?.clientHeight || 560) / 2;
+      const next = Math.max(0.36, stZoom / 1.18);
+      stPanX = cx - ((cx - stPanX) / stZoom) * next;
+      stPanY = cy - ((cy - stPanY) / stZoom) * next;
+      stZoom = next;
+      applySkillTreeTransform();
+    });
+
+    document.getElementById('st-zoom-fit')?.addEventListener('click', () => {
+      fitSkillTreeToViewport(stBranchFilter);
+    });
+
+    const stSection = document.getElementById('skill-tree') as HTMLElement | null;
+    const fsBtn = document.getElementById('st-fullscreen-btn') as HTMLButtonElement | null;
+    const heroFsBtn = document.getElementById('st-hero-fullscreen') as HTMLButtonElement | null;
+
+    function syncFullscreenUi(isFs: boolean) {
+      if (stSection) stSection.classList.toggle('is-fullscreen', isFs);
+      document.documentElement.classList.toggle('skilltree-lock-scroll', isFs);
+      if (fsBtn) {
+        fsBtn.setAttribute('aria-pressed', String(isFs));
+        fsBtn.textContent = isFs ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+      }
+      requestAnimationFrame(() => fitSkillTreeToViewport(stBranchFilter));
+    }
+
+    async function setSkillTreeFullscreen(enable: boolean) {
+      if (!stSection) return;
+      if (enable) {
+        syncFullscreenUi(true);
+        if (!document.fullscreenElement && typeof stSection.requestFullscreen === 'function') {
+          try {
+            await stSection.requestFullscreen();
+          } catch {
+            // Fixed 100vw x 100dvh fullscreen overlay remains active cleanly
+          }
+        }
+      } else {
+        if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+          try {
+            await document.exitFullscreen();
+          } catch {
+            // ignore
+          }
+        }
+        syncFullscreenUi(false);
+      }
+    }
+
+    fsBtn?.addEventListener('click', () => {
+      const currentlyFs = Boolean(stSection?.classList.contains('is-fullscreen') || document.fullscreenElement === stSection);
+      setSkillTreeFullscreen(!currentlyFs);
+    });
+
+    heroFsBtn?.addEventListener('click', () => {
+      setSkillTreeFullscreen(true);
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && stSection?.classList.contains('is-fullscreen')) {
+        // Native browser fullscreen was exited via Esc
+        syncFullscreenUi(false);
+      } else if (document.fullscreenElement === stSection) {
+        syncFullscreenUi(true);
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && stSection?.classList.contains('is-fullscreen')) {
+        setSkillTreeFullscreen(false);
+        return;
+      }
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+      if (event.key.toLowerCase() === 'f' && stSection && (stSection.contains(document.activeElement) || stSection.classList.contains('is-fullscreen'))) {
+        event.preventDefault();
+        const currentlyFs = Boolean(stSection.classList.contains('is-fullscreen'));
+        setSkillTreeFullscreen(!currentlyFs);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (stSection?.classList.contains('is-fullscreen')) {
+        fitSkillTreeToViewport(stBranchFilter);
+      }
+    });
+
+    stSection?.addEventListener('click', event => {
+      if (moved) {
+        moved = false;
+        return;
+      }
+      const target = event.target as HTMLElement;
+
+      const nodeBtn = target.closest('[data-st-node]') as HTMLElement | null;
+      if (nodeBtn) {
+        stSelectedId = nodeBtn.dataset.stNode || 'dsa';
+        stInspectorQuery = '';
+        renderSkillTree(analyzeVault(vault));
+        return;
+      }
+
+      const jumpBtn = target.closest('[data-st-jump]') as HTMLElement | null;
+      if (jumpBtn) {
+        const targetId = jumpBtn.dataset.stJump || 'dsa';
+        stSelectedId = targetId;
+        stInspectorQuery = '';
+        renderSkillTree(analyzeVault(vault));
+        centerCanvasOnNode(targetId);
+        return;
+      }
+
+      const branchBtn = target.closest('[data-st-branch]') as HTMLElement | null;
+      if (branchBtn) {
+        stBranchFilter = branchBtn.dataset.stBranch || 'all';
+        document.querySelectorAll('[data-st-branch]').forEach(el => {
+          el.classList.toggle('is-active', (el as HTMLElement).dataset.stBranch === stBranchFilter);
+        });
+        if (stBranchFilter !== 'all') {
+          const firstMatch = SKILL_TREE_NODES.find(n => n.categoryId === stBranchFilter);
+          if (firstMatch) stSelectedId = firstMatch.id;
+        }
+        renderSkillTree(analyzeVault(vault));
+        fitSkillTreeToViewport(stBranchFilter);
+        return;
+      }
+
+      const filterBtn = target.closest('[data-st-filter]') as HTMLElement | null;
+      if (filterBtn) {
+        stInspectorFilter = (filterBtn.dataset.stFilter || 'all') as 'all' | 'pending';
+        renderSkillTree(analyzeVault(vault));
+      }
+    });
+
+    stSection?.addEventListener('change', event => {
+      const input = event.target as HTMLInputElement;
+      const checkId = input?.dataset?.stCheck;
+      if (!checkId) return;
+      toggleSkillCheck(vault, checkId);
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([10, 14]);
+      renderSkillTree(analyzeVault(vault));
+    });
+
+    stSection?.addEventListener('input', event => {
+      const input = event.target as HTMLInputElement;
+      if (input?.dataset?.stSearch === undefined) return;
+      stInspectorQuery = input.value;
+      renderSkillTree(analyzeVault(vault));
+    });
+
+    stSection?.addEventListener('submit', event => {
+      const form = event.target as HTMLFormElement;
+      const goalId = form?.dataset?.stAddItem;
+      if (!goalId) return;
+      event.preventDefault();
+      const fd = new FormData(form);
+      const label = String(fd.get('label') || '').trim();
+      if (!label) return;
+      addCustomSkillItem(vault, goalId, 'Your Added Weekly Steps', label);
+      form.reset();
+      save();
+      if (haptics && navigator.vibrate) navigator.vibrate([12, 16]);
+      renderSkillTree(analyzeVault(vault));
+    });
+  })();
+
+  countdown();
+  render();
 </script>

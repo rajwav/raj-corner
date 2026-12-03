@@ -2,8 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import { entries } from '../../lib/universe';
 import { parseMentionsInText } from '../../lib/mentions';
+import { isPasswordProtectedSlug } from '../../lib/storyLock';
 
-const all = await entries();
+const all = (await entries()).filter(e => !isPasswordProtectedSlug(e.id));
 const validEntries = all.filter(e => e.body && e.body.length > 10);
 
 const paths = [];

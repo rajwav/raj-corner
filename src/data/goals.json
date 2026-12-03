@@ -1,4 +1,5 @@
 {
+  "version": 10,
   "northStar": "Become exceptional at my work, build a globally influential technology company, and earn the freedom to choose the problems I solve.",
   "deadline": "2027-12-31",
   "categories": [
@@ -7,15 +8,264 @@
       "title": "Programming",
       "eyebrow": "Craft the technical edge",
       "goals": [
-        {"id":"python","title":"Python foundations","target":"Write production-grade Python","current":"0 projects","deadline":"2026-06-30","status":"Not started","progress":0,"notes":"Build fluency through small tools, APIs, testing and data work.","tasks":["Complete one structured course","Ship 3 small utilities"]},
-        {"id":"dsa","title":"DSA in C++","target":"400 solved problems","current":"0 / 400","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Build patterns, not a streak. Review mistakes weekly.","tasks":["Arrays and strings","Trees and graphs","DP and contests"]},
-        {"id":"leetcode","title":"Competitive programming","target":"LeetCode rating 1800+","current":"Unrated","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"One contest rhythm and a written mistake log.","tasks":["Join weekly contests","Maintain review notebook"]},
-        {"id":"typescript","title":"TypeScript","target":"Ship a typed full-stack app","current":"0 apps","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Learn types through APIs, UI state and production tooling.","tasks":["Type system fundamentals","Build with Astro/React"]},
-        {"id":"rust","title":"Rust","target":"Build one reliable systems tool","current":"0 tools","deadline":"2028-06-30","status":"Not started","progress":0,"notes":"Begin after C++ and TypeScript are comfortably active.","tasks":["Ownership and borrowing","CLI or network tool"]},
-        {"id":"systems","title":"SQL, databases & system design","target":"Design and build scalable services","current":"Foundation pending","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Pair query practice with one end-to-end backend project.","tasks":["SQL practice","Database internals","System design case studies"]},
-        {"id":"security","title":"Security & the internet","target":"Understand web and network fundamentals","current":"Foundation pending","deadline":"2027-03-31","status":"Not started","progress":0,"notes":"Learn TCP/IP, HTTP, auth, threat modeling and secure coding.","tasks":["Networking basics","Web security labs"]},
-        {"id":"ai-engineering","title":"AI engineering","target":"Read, debug and evaluate AI code","current":"0 evaluations","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Learn RAG, MCP, evals and disciplined review of AI output.","tasks":["Build a RAG prototype","Build an MCP integration","Create an evaluation harness"]},
-        {"id":"certs","title":"Technical credentials","target":"2 meaningful certifications","current":"0 / 2","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Choose only certifications that reinforce projects and internships.","tasks":["Choose certification 1","Choose certification 2"]}
+        {
+          "id": "dsa",
+          "title": "Algorithms, DSA & contest mastery (C++)",
+          "trackingMode": "counter",
+          "track": "dsa",
+          "unit": "problems",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 450,
+          "stretchValue": 550,
+          "quickSteps": [1, 3, 5],
+          "target": "450+ calibrated problems (72%+ Med/Hard) + 1900+ Knight rating",
+          "current": "0 / 450 problems · Unrated",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Unified DSA & timed-contest engine: build C++ STL pattern fluency across Easy/Medium/Hard, queue missed problems for 7-day cold upsolve, and pressure-test speed in weekly rated contests toward 1900+ Knight (2050+ Guardian stretch).",
+          "dsaMeta": {
+            "difficulty": { "easy": 0, "medium": 0, "hard": 0 },
+            "patterns": [
+              { "id": "arrays", "label": "Arrays / 2-Ptr / Sliding Window / BS", "done": 0, "target": 110 },
+              { "id": "trees", "label": "Recursion / Backtracking / Trees / BST", "done": 0, "target": 110 },
+              { "id": "graphs", "label": "Graphs / Shortest Paths / DSU / Greedy", "done": 0, "target": 115 },
+              { "id": "dp", "label": "Dynamic Programming / Bitmask / Timed Sets", "done": 0, "target": 115 }
+            ],
+            "upsolveQueue": [],
+            "contestRating": 0,
+            "contestBaseline": 1400,
+            "contestTarget": 1900,
+            "contestStretch": 2050,
+            "contestsCompleted": 0
+          },
+          "tasks": [
+            { "id": "dsa-1", "label": "Arrays, two pointers, sliding window & binary search (110)", "done": false },
+            { "id": "dsa-2", "label": "Recursion, backtracking, trees & BSTs (110)", "done": false },
+            { "id": "dsa-3", "label": "Graphs, shortest paths, DSU & greedy (115)", "done": false },
+            { "id": "dsa-4", "label": "Dynamic programming, bitmasking & timed sets (115)", "done": false },
+            { "id": "dsa-5", "label": "15+ rated contests · hit 1900+ Knight (2050+ stretch) with 48h Q3/Q4 upsolve", "done": false }
+          ]
+        },
+        {
+          "id": "rust",
+          "title": "Low-level systems & OS tooling (C++ / Rust)",
+          "trackingMode": "milestones",
+          "track": "systems",
+          "target": "C++ / Rust / Linux internals + 2 OS/network builds benchmarked",
+          "current": "0/2 builds shipped · 0/8 OS labs",
+          "deadline": "2027-11-30",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Understand the machine: C++/Rust memory & ownership, POSIX syscalls, concurrency primitives, ASan/Valgrind zero-leak checks, and perf/flamegraph benchmarks.",
+          "systemsMeta": {
+            "primaryStack": "C++20 & Rust",
+            "focusTools": ["POSIX / epoll", "ASan / Valgrind", "perf / Flamegraphs", "Tokio Async"],
+            "buildsTarget": 2,
+            "labsDone": 0,
+            "labsTarget": 8,
+            "peakMetric": "",
+            "builds": [
+              {
+                "id": "sysb-1",
+                "name": "Unix Shell or Custom Allocator",
+                "stack": "C / C++20",
+                "status": "planned",
+                "benchmark": "Target: 0 ASan/Valgrind leaks"
+              },
+              {
+                "id": "sysb-2",
+                "name": "Async TCP / HTTP Proxy Server",
+                "stack": "Rust / Tokio",
+                "status": "planned",
+                "benchmark": "Target: 50k+ req/s · p99 < 2ms"
+              }
+            ]
+          },
+          "tasks": [
+            { "id": "rs-1", "label": "Master C++/Rust ownership, threads, locks & POSIX syscalls (Linux)", "done": false },
+            { "id": "rs-2", "label": "Ship build #1: Unix shell or custom memory allocator (0 leaks)", "done": false },
+            { "id": "rs-3", "label": "Ship build #2: concurrent async TCP/HTTP server from sockets", "done": false },
+            { "id": "rs-4", "label": "Profile with perf/flamegraphs & publish reproducible benchmarks", "done": false }
+          ]
+        },
+        {
+          "id": "systems",
+          "title": "Databases & distributed systems",
+          "trackingMode": "milestones",
+          "track": "systems",
+          "target": "SQL/MVCC internals, 10 /incidents/ teardowns & 2 load-tested backends",
+          "current": "0/24 drills · 0/10 incidents · 0/2 load-tested",
+          "deadline": "2027-06-30",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Principal DistSys bar: Postgres EXPLAIN & MVCC isolation anomalies (write skew/deadlocks), DDIA replication/partitioning, 10 /incidents/ postmortem teardowns, and k6/wrk load-tested p99 guarantees.",
+          "distSysMeta": {
+            "topics": [
+              { "id": "sql-btree", "label": "SQL / B-Trees / EXPLAIN ANALYZE", "done": 0, "target": 10 },
+              { "id": "mvcc-wal", "label": "MVCC / ACID / WAL / Locking", "done": 0, "target": 6 },
+              { "id": "cache-queue", "label": "Caching / Rate-Limit / Queues", "done": 0, "target": 4 },
+              { "id": "rep-shard", "label": "Replication / Sharding / Consensus", "done": 0, "target": 4 }
+            ],
+            "postmortemsDone": 0,
+            "postmortemsTarget": 10,
+            "designsTarget": 2,
+            "peakBenchmark": "",
+            "designs": [
+              {
+                "id": "dsd-1",
+                "name": "Rate-Limited API + Cache & Worker DLQ",
+                "components": "Postgres · Redis · Outbox Queue",
+                "status": "planned",
+                "benchmark": "Target: p99 < 25ms · 0 dropped jobs"
+              },
+              {
+                "id": "dsd-2",
+                "name": "Idempotent ACID Ledger & Sharded Store",
+                "components": "Postgres SERIALIZABLE · Retry/Idempotency",
+                "status": "planned",
+                "benchmark": "Target: 0 double-spends under chaos"
+              }
+            ]
+          },
+          "tasks": [
+            { "id": "sys-1", "label": "SQL joins, window functions, B-Tree indexes & EXPLAIN ANALYZE", "done": false },
+            { "id": "sys-2", "label": "ACID isolation anomalies, MVCC, WAL & Galvin OS concurrency", "done": false },
+            { "id": "sys-3", "label": "Caching, rate limiting, queues, replication & 10 /incidents/ teardowns", "done": false },
+            { "id": "sys-4", "label": "Ship & load-test 2 stateful backends (k6/wrk p99 & zero data loss)", "done": false }
+          ]
+        },
+        {
+          "id": "typescript",
+          "title": "Full-stack product & UI architecture (TypeScript)",
+          "trackingMode": "milestones",
+          "track": "fullstack",
+          "target": "Domain-typed architecture, real-time UI state, E2E tests & fast UX",
+          "current": "2/4 done · Next: Complex interactive UI state, streaming & accessibility",
+          "deadline": "2027-04-30",
+          "startDate": "2026-01-01",
+          "status": "In progress",
+          "progress": 50,
+          "priority": "core",
+          "notes": "Beyond syntax: clean domain modeling, typed SSR/API persistence (verified on Raj's Corner), real-time client state, and latency budgets.",
+          "artifacts": [
+            {
+              "id": "art-rc-ts",
+              "title": "Raj's Corner (Astro SSR + strict TS + Access Perimeter)",
+              "kind": "live",
+              "url": "https://raj-corner.vercel.app",
+              "metric": "0 astro-check errors · typed API & RBAC",
+              "date": "2026-12-03"
+            }
+          ],
+          "tasks": [
+            { "id": "ts-1", "label": "Strict domain modeling, discriminated unions & schema contracts", "done": true },
+            { "id": "ts-2", "label": "Typed SSR/API routes, signed sessions & durable storage layer", "done": true },
+            { "id": "ts-3", "label": "Complex interactive UI state, streaming updates & accessibility", "done": false },
+            { "id": "ts-4", "label": "Zero-flake integration/E2E tests & strict performance/latency budget", "done": false }
+          ]
+        },
+        {
+          "id": "craft",
+          "title": "Software design, testing & debugging craft",
+          "trackingMode": "milestones",
+          "track": "fullstack",
+          "target": "Modular architecture, automated test pyramids, profiling & codebase reading",
+          "current": "0/4 stages complete",
+          "deadline": "2027-08-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Grounded in The Pragmatic Programmer: read serious production codebases, enforce invariants via test pyramids, refactor cleanly, and debug from root cause—never guess.",
+          "tasks": [
+            { "id": "cr-1", "label": "Read & write architecture maps of 2 production OSS repos (SQLite/Redis/Astro)", "done": false },
+            { "id": "cr-2", "label": "Build full automated test pyramid (unit + integration + fault injection)", "done": false },
+            { "id": "cr-3", "label": "Refactor a complex subsystem end-to-end with zero regressions", "done": false },
+            { "id": "cr-4", "label": "Ship structured logging, tracing, error budgets & debug runbooks", "done": false }
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Networking, auth & security engineering",
+          "trackingMode": "milestones",
+          "track": "fullstack",
+          "target": "TCP/TLS mastery, OAuth/HMAC auth, OWASP labs & formal threat models",
+          "current": "1/4 done · Next: TCP/IP, DNS, TLS handshakes & HTTP headers",
+          "deadline": "2027-05-31",
+          "startDate": "2026-01-01",
+          "status": "In progress",
+          "progress": 25,
+          "priority": "high",
+          "notes": "Built OAuth, HMAC sessions, RBAC, and media-gate boundaries in Raj's Corner. Now lock down TCP/TLS internals, OWASP labs, and published threat modeling.",
+          "artifacts": [
+            {
+              "id": "art-rc-sec",
+              "title": "Raj's Corner Private Media & RBAC Access Control",
+              "kind": "doc",
+              "url": "/incidents/",
+              "metric": "PUBLIC / PRIVATE / ABSOLUTE_PRIVATE enforced",
+              "date": "2026-12-03"
+            }
+          ],
+          "tasks": [
+            { "id": "sec-1", "label": "TCP/IP, DNS, TLS handshakes & HTTP headers (CSP/HSTS)", "done": false },
+            { "id": "sec-2", "label": "Cookies, CORS, CSRF, OAuth 2.0, HMAC sessions & RBAC", "done": true },
+            { "id": "sec-3", "label": "OWASP Top 10 hands-on labs (XSS, SQLi, SSRF, IDOR)", "done": false },
+            { "id": "sec-4", "label": "Publish full threat model & security audit on a live app", "done": false }
+          ]
+        },
+        {
+          "id": "ai-engineering",
+          "title": "AI engineering & evaluation systems",
+          "trackingMode": "milestones",
+          "track": "ai",
+          "target": "Python/FastAPI services, hybrid RAG, MCP agents & automated evals",
+          "current": "0/4 stages complete",
+          "deadline": "2027-09-30",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Fold Python/FastAPI mastery into real AI systems: deterministic structured outputs, hybrid retrieval + reranking, working MCP tools, and quantitative eval harnesses.",
+          "tasks": [
+            { "id": "ai-1", "label": "Production Python (uv, pytest, typed async FastAPI) & tool-call retries", "done": false },
+            { "id": "ai-2", "label": "Hybrid RAG pipeline (chunking, BM25 + vector, reranking, citations)", "done": false },
+            { "id": "ai-3", "label": "Working MCP server / multi-step agent loop with guardrails", "done": false },
+            { "id": "ai-4", "label": "Automated golden-dataset eval harness (precision/latency/cost)", "done": false }
+          ]
+        },
+        {
+          "id": "certs",
+          "title": "Open source & production ops",
+          "trackingMode": "counter",
+          "track": "systems",
+          "unit": "proofs",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 3,
+          "quickSteps": [1],
+          "target": "2 merged OSS PRs + 1 live Linux/Docker/CI production stack",
+          "current": "0 / 3 proofs",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "high",
+          "notes": "Zero certificate fluff: read external codebases, land PRs reviewed by maintainers, and own Linux (`strace`/`tcpdump`), Dockerfiles, CI/CD, and production ops.",
+          "tasks": [
+            { "id": "cert-1", "label": "Land first meaningful OSS PR merged with tests & maintainer review", "done": false },
+            { "id": "cert-2", "label": "Land second OSS PR or publish a tested systems/AI library", "done": false },
+            { "id": "cert-3", "label": "Own Linux/Docker/CI/CD pipeline + live monitoring/backup runbook", "done": false }
+          ]
+        }
       ]
     },
     {
@@ -23,7 +273,41 @@
       "title": "GATE",
       "eyebrow": "Rank among the sharpest",
       "goals": [
-        {"id":"gate-air","title":"GATE 2028","target":"AIR under 100","current":"Preparation begins","deadline":"2028-02-15","status":"Not started","progress":0,"notes":"A long horizon: fundamentals, PYQs, mocks, and calm consistency.","tasks":["Map syllabus","Finish core subjects","Take timed mocks"]}
+        {
+          "id": "gate-air",
+          "title": "GATE 2028",
+          "trackingMode": "composite",
+          "unit": "mock marks",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 75,
+          "stretchValue": 85,
+          "quickSteps": [5, 10],
+          "scoreWeight": 0.3,
+          "dependsOn": ["systems"],
+          "target": "AIR under 100 (75+ mock marks & full CS mastery)",
+          "current": "0/12 milestones",
+          "deadline": "2028-02-15",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Weighted readiness: 70% core CS syllabus + PYQs completion, 30% timed full-length mock test score toward 75+/100.",
+          "tasks": [
+            { "id": "gt-1", "label": "Engineering & Discrete Mathematics", "done": false, "weight": 1.2 },
+            { "id": "gt-2", "label": "Digital Logic", "done": false, "weight": 0.8 },
+            { "id": "gt-3", "label": "Computer Organization & Architecture (COA)", "done": false, "weight": 1 },
+            { "id": "gt-4", "label": "C Programming & Data Structures", "done": false, "weight": 1 },
+            { "id": "gt-5", "label": "Algorithms", "done": false, "weight": 1 },
+            { "id": "gt-6", "label": "Theory of Computation (TOC)", "done": false, "weight": 1 },
+            { "id": "gt-7", "label": "Compiler Design", "done": false, "weight": 0.8 },
+            { "id": "gt-8", "label": "Operating Systems (Galvin)", "done": false, "weight": 1 },
+            { "id": "gt-9", "label": "Databases (DBMS)", "done": false, "weight": 1 },
+            { "id": "gt-10", "label": "Computer Networks", "done": false, "weight": 1 },
+            { "id": "gt-11", "label": "General Aptitude & 15-yr PYQ pass", "done": false, "weight": 1.2 },
+            { "id": "gt-12", "label": "10+ full-length mocks & mistake analysis", "done": false, "weight": 1.2 }
+          ]
+        }
       ]
     },
     {
@@ -31,13 +315,205 @@
       "title": "Athletics",
       "eyebrow": "Build an engine",
       "goals": [
-        {"id":"bench","title":"Bench press","target":"100 kg","current":"0 kg","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Progress safely with form, sleep and consistency.","tasks":["Establish baseline","Follow progressive overload"]},
-        {"id":"deadlift","title":"Deadlift","target":"160 kg","current":"0 kg","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Strength is a long game; technique comes first.","tasks":["Establish baseline","Build posterior chain"]},
-        {"id":"five-k","title":"5 km","target":"17–18 minutes (stretch)","current":"No baseline logged","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Use easy volume, threshold work and recovery.","tasks":["Run baseline 5 km","Build weekly volume","Race effort"]},
-        {"id":"ultra","title":"Ultra running","target":"Finish 50 km","current":"0 km long run","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"Earn the distance slowly; strength and fueling matter.","tasks":["Half marathon","Marathon","50 km plan"]},
-        {"id":"pushups","title":"Push-ups","target":"100 continuous","current":"0 reps","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Train quality repetitions and shoulder health.","tasks":["Set baseline","Build volume blocks"]},
-        {"id":"calisthenics","title":"Handstand & muscle-up","target":"Controlled handstand and strict muscle-up","current":"Foundation pending","deadline":"2028-06-30","status":"Not started","progress":0,"notes":"Develop mobility, pulling strength and patience.","tasks":["Wall handstand","Pull-up strength","False-grip transition"]},
-        {"id":"swimming","title":"Swimming","target":"Swim confidently and safely","current":"Not started","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Start with coaching and a safety-first routine.","tasks":["Find a coach","Learn freestyle basics"]}
+        {
+          "id": "bench",
+          "title": "Bench press",
+          "trackingMode": "benchmark",
+          "unit": "kg",
+          "baselineValue": 75,
+          "currentValue": 75,
+          "targetValue": 100,
+          "stretchValue": 110,
+          "quickSteps": [2.5, 5],
+          "target": "100 kg 1RM",
+          "current": "75 kg",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "athleticsMeta": {
+            "sport": "strength_bench",
+            "bodyweightKg": 72
+          },
+          "notes": "Confirmed PR baseline: 75 kg. Chase 100 kg two-plate lockout via 2x/wk paused bench, leg drive, scapular retraction, and microloading +2.5 kg.",
+          "tasks": [
+            { "id": "bp-1", "label": "Hit 80 kg clean 1-sec paused single", "done": false },
+            { "id": "bp-2", "label": "Rep 82.5 kg x 5 competition grip", "done": false },
+            { "id": "bp-3", "label": "Lock out 92.5 kg heavy neural single", "done": false },
+            { "id": "bp-4", "label": "Lock out 100 kg two-plate bench", "done": false }
+          ]
+        },
+        {
+          "id": "deadlift",
+          "title": "Deadlift",
+          "trackingMode": "benchmark",
+          "unit": "kg",
+          "baselineValue": 150,
+          "currentValue": 150,
+          "targetValue": 160,
+          "stretchValue": 180,
+          "quickSteps": [2.5, 5],
+          "target": "160 kg (stretch 180 kg)",
+          "current": "150 kg",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "athleticsMeta": {
+            "sport": "strength_deadlift",
+            "bodyweightKg": 72
+          },
+          "notes": "Confirmed PR baseline: 150 kg — 10 kg from target. Pull slack out of bar, brace 360 deg, wedge hips, and respect CNS recovery.",
+          "tasks": [
+            { "id": "dl-1", "label": "Solidify 140 kg x 3 crisp wedge reps", "done": false },
+            { "id": "dl-2", "label": "Pull 155 kg beltless/clean lockout", "done": false },
+            { "id": "dl-3", "label": "Lock out 160 kg target pull", "done": false },
+            { "id": "dl-4", "label": "Stretch milestone: 180 kg four-plate pull", "done": false }
+          ]
+        },
+        {
+          "id": "five-k",
+          "title": "5 km",
+          "trackingMode": "time_lower",
+          "unit": "time",
+          "baselineValue": 1425,
+          "currentValue": 1425,
+          "targetValue": 1080,
+          "stretchValue": 1020,
+          "target": "18:00 (stretch 17:00)",
+          "current": "23:45 (4:45 /km)",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "athleticsMeta": {
+            "sport": "run_5k",
+            "fastest1kSec": 238,
+            "weeklyKmDone": 12,
+            "weeklyKmTarget": 35
+          },
+          "notes": "Confirmed 5K baseline: 23:45 (4:45/km), fastest 1K: 3:58. Sub-18:00 demands 3:36/km via 80/20 polarized running + weekly 1km VO2max repeats.",
+          "tasks": [
+            { "id": "5k-1", "label": "Break 22:00 (4:24 /km race pace)", "done": false },
+            { "id": "5k-2", "label": "Break 20:00 (4:00 /km threshold barrier)", "done": false },
+            { "id": "5k-3", "label": "Break 19:00 (3:48 /km)", "done": false },
+            { "id": "5k-4", "label": "Break 18:00 (3:36 /km)", "done": false }
+          ]
+        },
+        {
+          "id": "ultra",
+          "title": "Ultra running",
+          "trackingMode": "benchmark",
+          "unit": "km",
+          "baselineValue": 15,
+          "currentValue": 15,
+          "targetValue": 50,
+          "quickSteps": [3, 5],
+          "dependsOn": ["five-k"],
+          "target": "Finish 50 km single run",
+          "current": "15 km",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "athleticsMeta": {
+            "sport": "run_ultra",
+            "weeklyKmDone": 20,
+            "weeklyKmTarget": 65,
+            "cumulativeKm": 200,
+            "fuelingNotes": "60g carbs/hr + 500mg Na/L"
+          },
+          "notes": "Confirmed longest run: 15 km (200+ km logged). Build Zone 2 tendon durability and dial gut fueling (60g carbs/hr) before marathon+ distance.",
+          "tasks": [
+            { "id": "ul-1", "label": "Run Half Marathon (21.1 km) conversational pace", "done": false },
+            { "id": "ul-2", "label": "Run 32 km + full race nutrition dress rehearsal", "done": false },
+            { "id": "ul-3", "label": "Finish Full Marathon (42.2 km) healthy", "done": false },
+            { "id": "ul-4", "label": "Complete 50 km single ultra distance", "done": false }
+          ]
+        },
+        {
+          "id": "pushups",
+          "title": "Push-ups",
+          "trackingMode": "counter",
+          "unit": "reps",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 100,
+          "quickSteps": [5, 10],
+          "target": "100 continuous clean reps",
+          "current": "0 / 100 reps",
+          "deadline": "2027-06-30",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "athleticsMeta": {
+            "sport": "pushups",
+            "dailyVolumeReps": 0,
+            "dailyVolumeTarget": 150
+          },
+          "notes": "Grease the groove (40-50% max sets through the day) + strict chest-to-floor full lockout + scapular external rotation balance.",
+          "tasks": [
+            { "id": "pu-1", "label": "Hit 25 strict chest-to-floor reps", "done": false },
+            { "id": "pu-2", "label": "Hit 50 continuous crisp reps", "done": false },
+            { "id": "pu-3", "label": "Hit 75 continuous reps", "done": false },
+            { "id": "pu-4", "label": "Complete 100 unbroken push-ups", "done": false }
+          ]
+        },
+        {
+          "id": "calisthenics",
+          "title": "Handstand & muscle-up",
+          "trackingMode": "milestones",
+          "target": "15s freestanding HS + strict bar muscle-up",
+          "current": "0s HS · 0 pull-ups · 0/5 stages",
+          "deadline": "2027-12-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "athleticsMeta": {
+            "sport": "calisthenics",
+            "handstandSec": 0,
+            "handstandTargetSec": 15,
+            "pullupsMax": 0,
+            "pullupsTarget": 12
+          },
+          "notes": "Dual-track mastery: daily wrist/hollow-body line drill for freestanding balance + explosive chest-to-waist pull strength for false-grip muscle-up.",
+          "tasks": [
+            { "id": "cal-1", "label": "60s chest-to-wall hollow handstand", "done": false },
+            { "id": "cal-2", "label": "10s+ freestanding handstand hold", "done": false },
+            { "id": "cal-3", "label": "12 strict chest-to-bar pull-ups", "done": false },
+            { "id": "cal-4", "label": "High explosive pull + false-grip transition", "done": false },
+            { "id": "cal-5", "label": "Clean strict bar muscle-up", "done": false }
+          ]
+        },
+        {
+          "id": "swimming",
+          "title": "Swimming",
+          "trackingMode": "milestones",
+          "target": "400m calm continuous freestyle",
+          "current": "0m max · 0/24 sessions · 0/4 stages",
+          "deadline": "2027-05-31",
+          "startDate": "2026-12-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "high",
+          "athleticsMeta": {
+            "sport": "swimming",
+            "continuousMeters": 0,
+            "targetMeters": 400,
+            "poolSessions": 0,
+            "targetSessions": 24
+          },
+          "notes": "Build deep-water calm via coached stroke mechanics, rhythmic exhale-underwater breathing, and steady 2x/wk pool sessions.",
+          "tasks": [
+            { "id": "sw-1", "label": "Enroll with coach & complete first 5 pool sessions", "done": false },
+            { "id": "sw-2", "label": "Float, tread 2 min & bilateral breathing drills", "done": false },
+            { "id": "sw-3", "label": "Swim 100m clean freestyle without stopping", "done": false },
+            { "id": "sw-4", "label": "Swim 400m calmly in deep water", "done": false }
+          ]
+        }
       ]
     },
     {
@@ -45,11 +521,113 @@
       "title": "Skills",
       "eyebrow": "Become articulate and curious",
       "goals": [
-        {"id":"communication","title":"Communication","target":"Speak and write with clarity","current":"Practice pending","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Deliberate writing, feedback and public speaking.","tasks":["Weekly writing","Record practice talks"]},
-        {"id":"networking","title":"Professional network","target":"Build genuine relationships","current":"0 meaningful conversations","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Help first. Keep thoughtful follow-ups.","tasks":["Monthly outreach","Attend communities"]},
-        {"id":"guitar","title":"Guitar","target":"Play 10 songs confidently","current":"0 / 10 songs","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"A small creative practice that compounds.","tasks":["Learn chord changes","Build a 10-song set"]},
-        {"id":"languages","title":"Urdu, Sanskrit & French","target":"Conversational foundations","current":"0 languages active","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"One active language at a time; make it part of daily life.","tasks":["Choose first language","Daily listening habit"]},
-        {"id":"humanities","title":"History & psychology","target":"Build a durable reading practice","current":"0 reading notes","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Read broadly, take notes, discuss ideas.","tasks":["Curate reading list","Publish book notes"]}
+        {
+          "id": "communication",
+          "title": "Communication",
+          "trackingMode": "counter",
+          "unit": "outputs",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 24,
+          "quickSteps": [1, 2],
+          "target": "12 technical essays + 12 recorded 5-min camera talks",
+          "current": "0 / 24 outputs",
+          "deadline": "2027-12-31",
+          "startDate": "2026-01-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Measure clarity by shipped output: crisp technical architecture write-ups + 5-min unscripted camera talks audited for pacing and zero filler.",
+          "tasks": [
+            { "id": "com-1", "label": "Publish first 6 technical essays/notes on Raj's Corner", "done": false },
+            { "id": "com-2", "label": "Record & critique 6 camera talks (audio, structure, pacing)", "done": false },
+            { "id": "com-3", "label": "Reach 12 essays + 12 talks + 1 live public demo", "done": false }
+          ]
+        },
+        {
+          "id": "networking",
+          "title": "Professional network",
+          "trackingMode": "counter",
+          "unit": "conversations",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 36,
+          "quickSteps": [1, 3],
+          "target": "36 high-signal founder & senior engineer 1-on-1s",
+          "current": "0 / 36 conversations",
+          "deadline": "2027-12-31",
+          "startDate": "2026-01-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Lead with shipped proof or crisp questions; track 1-on-1 conversations, referrals, and 90-day warm follow-ups.",
+          "tasks": [
+            { "id": "net-1", "label": "Curate 20 target engineers/founders with thoughtful cold notes", "done": false },
+            { "id": "net-2", "label": "Complete 12 high-signal 1-on-1 engineering chats + notes", "done": false },
+            { "id": "net-3", "label": "Attend 3+ meetups/hackathons + reach 36 sustained contacts", "done": false }
+          ]
+        },
+        {
+          "id": "guitar",
+          "title": "Guitar",
+          "trackingMode": "counter",
+          "unit": "songs",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 10,
+          "quickSteps": [1],
+          "target": "Play 10 full acoustic/fingerstyle songs cleanly on tempo",
+          "current": "0 / 10 songs",
+          "deadline": "2027-06-30",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Clean open + F/B barre chord switches to a metronome, crisp strumming dynamics, and full memorized songs.",
+          "tasks": [
+            { "id": "gu-1", "label": "Lock open chords, barre transitions & 3 metronome strums", "done": false },
+            { "id": "gu-2", "label": "Memorize first 5 acoustic/melody songs start-to-finish", "done": false },
+            { "id": "gu-3", "label": "Record all 10 songs smoothly end-to-end without stops", "done": false }
+          ]
+        },
+        {
+          "id": "languages",
+          "title": "Urdu, Sanskrit & French",
+          "trackingMode": "milestones",
+          "target": "Sequential conversational A2/B1 fluency (1 active language at a time)",
+          "current": "0/5 stages complete",
+          "deadline": "2028-12-31",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Never split attention across 3 scripts at once: lock 20 mins/day audio shadowing on Language #1 until 10-min conversation flows naturally.",
+          "tasks": [
+            { "id": "lang-1", "label": "Pick Active Language #1 & build daily 20-min audio/Anki loop", "done": false },
+            { "id": "lang-2", "label": "Master script/phonetics + 500 high-frequency words", "done": false },
+            { "id": "lang-3", "label": "Hold a continuous 10-min conversation in Language #1", "done": false },
+            { "id": "lang-4", "label": "Reach conversational A2/B1 foundations in Language #2", "done": false },
+            { "id": "lang-5", "label": "Complete foundational reading & speaking in Language #3", "done": false }
+          ]
+        },
+        {
+          "id": "humanities",
+          "title": "History & psychology",
+          "trackingMode": "counter",
+          "unit": "books",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 12,
+          "quickSteps": [1],
+          "target": "12 foundational history/psychology books + written mental models",
+          "current": "0 / 12 books",
+          "deadline": "2027-12-31",
+          "startDate": "2026-01-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Active: The 7 Habits. A book counts only once its core mental models, quotes, and behavioral takeaways are published on Raj's Corner.",
+          "tasks": [
+            { "id": "hum-1", "label": "Lock 12-book History, Decision-Making & Psychology canon", "done": false },
+            { "id": "hum-2", "label": "Publish first 6 book syntheses in /interests/", "done": false },
+            { "id": "hum-3", "label": "Complete & cross-link all 12 written syntheses", "done": false }
+          ]
+        }
       ]
     },
     {
@@ -57,11 +635,113 @@
       "title": "Projects / Startups",
       "eyebrow": "Turn ability into impact",
       "goals": [
-        {"id":"ai-project","title":"Signature AI project","target":"One excellent AI product","current":"Idea stage","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"A polished, useful project with real evaluation—not a demo.","tasks":["Choose user problem","Build v1","Run evaluations"]},
-        {"id":"fullstack","title":"Full-stack project","target":"One production-quality app","current":"0 apps","deadline":"2026-12-31","status":"Not started","progress":0,"notes":"Own design, frontend, backend, deployment and observability.","tasks":["Define scope","Ship MVP","Get feedback"]},
-        {"id":"real-users","title":"Real-user problems","target":"Solve 5–10 real problems","current":"0 / 5","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Talk to people before writing code. Measure whether it helped.","tasks":["Interview users","Ship small solutions","Collect outcomes"]},
-        {"id":"startups","title":"Startups","target":"Start and test ventures","current":"0 experiments","deadline":"2028-12-31","status":"Not started","progress":0,"notes":"Build a habit of testing sharp problems with real users.","tasks":["Keep opportunity log","Run customer interviews"]},
-        {"id":"internships","title":"Internships","target":"Earn relevant experience","current":"Applications pending","deadline":"2027-06-30","status":"Not started","progress":0,"notes":"Portfolio, referrals and thoughtful applications.","tasks":["Portfolio refresh","Application cadence"]}
+        {
+          "id": "ai-project",
+          "title": "Signature AI project",
+          "trackingMode": "milestones",
+          "dependsOn": ["ai-engineering"],
+          "target": "Ship one benchmarked, real-user AI product",
+          "current": "0/4 stages complete",
+          "deadline": "2027-06-30",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Not a weekend wrapper: clear problem, reliable tool use, reproducible eval dataset, and real usage metrics.",
+          "tasks": [
+            { "id": "aip-1", "label": "Validate painful user workflow with 5+ interviews", "done": false },
+            { "id": "aip-2", "label": "Build core agent/RAG v1 + eval benchmark", "done": false },
+            { "id": "aip-3", "label": "Ship production deployment with latency/cost tracking", "done": false },
+            { "id": "aip-4", "label": "Iterate on real user retention & failure logs", "done": false }
+          ]
+        },
+        {
+          "id": "fullstack",
+          "title": "Full-stack project",
+          "trackingMode": "milestones",
+          "dependsOn": ["typescript", "systems"],
+          "target": "Ship one production-quality full-stack app",
+          "current": "0/4 stages complete",
+          "deadline": "2026-12-31",
+          "startDate": "2026-01-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Own product design, typed frontend, auth/database backend, automated tests, and monitoring end-to-end.",
+          "tasks": [
+            { "id": "fs-1", "label": "Define tight MVP scope & relational schema", "done": false },
+            { "id": "fs-2", "label": "Implement auth, core CRUD & test suite", "done": false },
+            { "id": "fs-3", "label": "Deploy live with error logging & docs", "done": false },
+            { "id": "fs-4", "label": "Collect feedback from 10+ real users", "done": false }
+          ]
+        },
+        {
+          "id": "real-users",
+          "title": "Real-user problems",
+          "trackingMode": "counter",
+          "unit": "problems",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 5,
+          "stretchValue": 10,
+          "quickSteps": [1],
+          "target": "Solve 5–10 verified real-user problems",
+          "current": "0 / 5 problems",
+          "deadline": "2027-12-31",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "high",
+          "notes": "Talk before coding. Measure success only by whether real people used the solution to save time/money.",
+          "tasks": [
+            { "id": "ru-1", "label": "Shadow/interview 10 people to spot friction", "done": false },
+            { "id": "ru-2", "label": "Deliver & verify 3 working fixes with users", "done": false },
+            { "id": "ru-3", "label": "Reach 5+ documented real-world outcomes", "done": false }
+          ]
+        },
+        {
+          "id": "startups",
+          "title": "Startups",
+          "trackingMode": "counter",
+          "unit": "experiments",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 6,
+          "quickSteps": [1],
+          "dependsOn": ["real-users"],
+          "target": "Run 6 structured venture experiments",
+          "current": "0 / 6 experiments",
+          "deadline": "2028-12-31",
+          "startDate": "2026-09-01",
+          "status": "Not started",
+          "progress": 0,
+          "notes": "Each experiment needs a clear hypothesis, target customer, 2-week landing/prototype test, and honest kill-or-double-down decision.",
+          "tasks": [
+            { "id": "st-1", "label": "Maintain an active opportunity & pain-point log", "done": false },
+            { "id": "st-2", "label": "Test first 3 micro-bets with real distribution", "done": false },
+            { "id": "st-3", "label": "Double down on highest-signal traction bet", "done": false }
+          ]
+        },
+        {
+          "id": "internships",
+          "title": "Internships",
+          "trackingMode": "milestones",
+          "dependsOn": ["dsa", "fullstack"],
+          "target": "Earn high-bar engineering internship experience",
+          "current": "0/4 stages complete",
+          "deadline": "2027-06-30",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "high",
+          "notes": "Combine shipped proof-of-work projects, clean resume metrics, warm referrals, and tight interview prep.",
+          "tasks": [
+            { "id": "int-1", "label": "Ship proof-of-work portfolio & 1-page resume", "done": false },
+            { "id": "int-2", "label": "Send 30+ tailored outreach/referral notes", "done": false },
+            { "id": "int-3", "label": "Complete 5+ mock/real technical interviews", "done": false },
+            { "id": "int-4", "label": "Secure & complete strong engineering internship", "done": false }
+          ]
+        }
       ]
     },
     {
@@ -69,16 +749,121 @@
       "title": "Life",
       "eyebrow": "Create optionality",
       "goals": [
-        {"id":"offer","title":"Career offer","target":"30 LPA+ (50 LPA stretch)","current":"Preparation pending","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Earn this through depth, evidence and real work.","tasks":["Build portfolio evidence","Prepare interviews"]},
-        {"id":"earnings","title":"Independent earnings","target":"₹1,00,000 from own work","current":"₹0 / ₹1,00,000","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Learn to create value people will pay for.","tasks":["Pick an offer","Find first customer"]},
-        {"id":"shipped","title":"Products shipped","target":"2 products","current":"0 / 2","deadline":"2027-12-31","status":"Not started","progress":0,"notes":"Done and used beats perfect and hidden.","tasks":["Ship product 1","Ship product 2"]}
+        {
+          "id": "offer",
+          "title": "Career offer",
+          "trackingMode": "composite",
+          "unit": "LPA",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 30,
+          "stretchValue": 50,
+          "quickSteps": [5, 10],
+          "scoreWeight": 0.4,
+          "dependsOn": ["dsa", "systems", "fullstack"],
+          "target": "30 LPA+ (50 LPA stretch)",
+          "current": "0/5 milestones",
+          "deadline": "2027-12-31",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Readiness comes from compounding DSA depth, production projects, internship proof, and high-signal system design rounds.",
+          "tasks": [
+            { "id": "off-1", "label": "Pass 300+ C++ DSA & contest benchmark", "done": false },
+            { "id": "off-2", "label": "Two flagship deployed systems/AI projects live", "done": false },
+            { "id": "off-3", "label": "Strong internship / real-user proof on resume", "done": false },
+            { "id": "off-4", "label": "10+ system design & behavioral mock passes", "done": false },
+            { "id": "off-5", "label": "Signed offer >= 30 LPA", "done": false }
+          ]
+        },
+        {
+          "id": "earnings",
+          "title": "Independent earnings",
+          "trackingMode": "currency",
+          "unit": "₹",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 100000,
+          "quickSteps": [1000, 5000, 10000],
+          "dependsOn": ["real-users"],
+          "target": "₹1,00,000 from own work",
+          "current": "₹0 / ₹1,00,000",
+          "deadline": "2027-12-31",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "high",
+          "notes": "Learn value creation, pricing, and getting paid directly through freelance systems, micro-SaaS, or paid tools.",
+          "tasks": [
+            { "id": "earn-1", "label": "Define a paid service or micro-product offer", "done": false },
+            { "id": "earn-2", "label": "Earn first ₹10,000 from a real customer", "done": false },
+            { "id": "earn-3", "label": "Cross ₹50,000 cumulative independent revenue", "done": false },
+            { "id": "earn-4", "label": "Cross ₹1,00,000 verified earnings", "done": false }
+          ]
+        },
+        {
+          "id": "shipped",
+          "title": "Products shipped",
+          "trackingMode": "counter",
+          "unit": "products",
+          "baselineValue": 0,
+          "currentValue": 0,
+          "targetValue": 2,
+          "quickSteps": [1],
+          "target": "2 public products shipped with real users",
+          "current": "0 / 2 products",
+          "deadline": "2027-12-31",
+          "startDate": "2026-06-01",
+          "status": "Not started",
+          "progress": 0,
+          "priority": "core",
+          "notes": "Shipped and used by strangers beats forever polished in private. Attach public URL + real active-user metric.",
+          "tasks": [
+            { "id": "shp-1", "label": "Product #1 live, documented & used by 20+ real people", "done": false },
+            { "id": "shp-2", "label": "Run public distribution pass & resolve top 5 user friction logs", "done": false },
+            { "id": "shp-3", "label": "Product #2 live, iterated & distributed to real community", "done": false }
+          ]
+        }
       ]
     }
   ],
   "weeklyMetrics": [
-    {"id":"dsa","label":"DSA problems","unit":"problems","value":0,"history":[0,0,0,0]},
-    {"id":"build","label":"Build hours","unit":"hours","value":0,"history":[0,0,0,0]},
-    {"id":"gym","label":"Gym sessions","unit":"sessions","value":0,"history":[0,0,0,0]},
-    {"id":"outreach","label":"Outreach messages","unit":"messages","value":0,"history":[0,0,0,0]}
+    {
+      "id": "dsa",
+      "label": "DSA problems",
+      "unit": "problems",
+      "value": 0,
+      "target": 12,
+      "feedsCategory": "programming",
+      "history": [0, 0, 0, 0]
+    },
+    {
+      "id": "build",
+      "label": "Build hours",
+      "unit": "hours",
+      "value": 0,
+      "target": 12,
+      "feedsCategory": "projects",
+      "history": [0, 0, 0, 0]
+    },
+    {
+      "id": "gym",
+      "label": "Gym & run sessions",
+      "unit": "sessions",
+      "value": 0,
+      "target": 4,
+      "feedsCategory": "athletics",
+      "history": [0, 0, 0, 0]
+    },
+    {
+      "id": "outreach",
+      "label": "Outreach messages",
+      "unit": "messages",
+      "value": 0,
+      "target": 3,
+      "feedsCategory": "skills",
+      "history": [0, 0, 0, 0]
+    }
   ]
 }

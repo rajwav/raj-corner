@@ -2,12 +2,36 @@
 export const prerender = false;
 
 import Base from '../../layouts/Base.astro';
+import VaultUnhideControl from '../../components/VaultUnhideControl.astro';
 import { entries } from '../../lib/universe';
 import { filterVisibleEntries } from '../../lib/access-control/policy';
+import {
+  VAULT_HANDOFF_COOKIE,
+  VAULT_REVEAL_COOKIE,
+  consumeVaultRevealToken,
+  createVaultHandoffToken,
+  isPasswordProtectedSlug,
+} from '../../lib/storyLock';
 import { buildPeopleDirectory } from '../../lib/people';
 
+Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+Astro.response.headers.set('Pragma', 'no-cache');
+Astro.response.headers.set('Expires', '0');
+
 const session = Astro.locals.session ?? null;
-const rawAll = await entries();
+const vaultRevealed = consumeVaultRevealToken(Astro.cookies.get(VAULT_REVEAL_COOKIE)?.value);
+Astro.cookies.delete(VAULT_REVEAL_COOKIE, { path: '/' });
+
+if (vaultRevealed) {
+  Astro.cookies.set(VAULT_HANDOFF_COOKIE, createVaultHandoffToken(), {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: import.meta.env.PROD,
+  });
+}
+
+const rawAll = (await entries()).filter(e => vaultRevealed || !isPasswordProtectedSlug(e.id));
 const visibleEntries = await filterVisibleEntries(rawAll, session);
 const visibleEntryIds = new Set(visibleEntries.map(e => e.id));
 
@@ -23,15 +47,17 @@ const dayMonth = (date?: Date) => date ? date.toLocaleDateString('en', { month: 
       <span class="people-label">Relationships & Presence</span>
       <h1 class="people-title">People</h1>
       <p class="people-lede">The individuals who shaped the journey, shared the hours, and left traces across the archive.</p>
+      <VaultUnhideControl revealed={vaultRevealed} redirectPath="/people/" label="Unhide" />
     </header>
 
     <div class="people-directory">
       {people.map(({ person, events }) => {
         const isPersonAccessible = visibleEntryIds.has(person.id);
         const isPersonAbsPrivate = person.data.visibility === 'absolute_private';
+        const isSecretPerson = isPasswordProtectedSlug(person.id);
 
         return (
-          <div class="person-node">
+          <div class="person-node" data-hidden-secret-row={isSecretPerson ? 'true' : undefined}>
             <div class="person-main">
               {!isPersonAccessible ? (
                 <div class="person-locked-card">
@@ -46,13 +72,13 @@ const dayMonth = (date?: Date) => date ? date.toLocaleDateString('en', { month: 
               ) : (
                 <div class="person-card">
                   <a href={`/entry/${person.id}/`} class="person-name-link">
-                    <h3 class="person-name">{person.data.title}</h3>
+                    <h3 class="person-name">{isSecretPerson ? `🔐 ${person.data.title}` : person.data.title}</h3>
                   </a>
                   {person.data.location && (
                     <span class="person-location">{person.data.location}</span>
                   )}
                   <a href={`/entry/${person.id}/`} class="person-arrow" aria-label={`View ${person.data.title}`}>
-                    Enter profile →
+                    {isSecretPerson ? 'Enter password →' : 'Enter profile →'}
                   </a>
                 </div>
               )}
@@ -65,9 +91,10 @@ const dayMonth = (date?: Date) => date ? date.toLocaleDateString('en', { month: 
                   {events.map(event => {
                     const isEventAccessible = visibleEntryIds.has(event.id);
                     const isEventAbsPrivate = event.data.visibility === 'absolute_private';
+                    const isSecretEvent = isPasswordProtectedSlug(event.id);
 
                     return (
-                      <li class="person-event-item">
+                      <li class="person-event-item" data-hidden-secret-row={isSecretEvent ? 'true' : undefined}>
                         {!isEventAccessible ? (
                           <a href={`/entry/${event.id}/`} class="locked-entry-link" aria-label={`Private event: ${event.data.title}`}>
                             <div class="locked-entry-inner">
@@ -84,7 +111,7 @@ const dayMonth = (date?: Date) => date ? date.toLocaleDateString('en', { month: 
                               ) : (
                                 <span class="event-date">Undated</span>
                               )}
-                              <span class="event-type">{event.data.type}</span>
+                              <span class="event-type">{isSecretEvent ? '🔐 password' : event.data.type}</span>
                             </div>
                             <span class="event-title">{event.data.title}</span>
                             <span class="event-arrow">→</span>

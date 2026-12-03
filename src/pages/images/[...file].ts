@@ -1,12 +1,22 @@
 import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { evaluateMediaAccess, serveMediaFileResponse } from '../../lib/access-control/media';
+import { STORY_MEDIA_COOKIE, isStoryMediaLocked } from '../../lib/storyLock';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params, request, locals }) => {
+export const GET: APIRoute = async ({ params, request, locals, cookies }) => {
   const fileName = params.file || '';
   const mediaPath = '/images/' + fileName.replace(/^\/+/, '');
+
+  if (isStoryMediaLocked(mediaPath, cookies.get(STORY_MEDIA_COOKIE)?.value)) {
+    return new Response(JSON.stringify({
+      error: 'Locked story media requires password unlock.',
+    }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
   const session = locals.session ?? null;
   const access = await evaluateMediaAccess(mediaPath, session);

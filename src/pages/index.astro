@@ -4,11 +4,11 @@ export const prerender = false;
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
 import { entries, worlds } from '../lib/universe';
+import { isPasswordProtectedSlug } from '../lib/storyLock';
 
 const session = Astro.locals.session ?? null;
-const rawAll = await entries();
-// Discovery is deliberately limited to title-level metadata. EntryList decides
-// whether a visitor can open each item and never emits private fields.
+const rawAll = (await entries()).filter(e => !isPasswordProtectedSlug(e.id));
+// Discovery is deliberately limited to title-level metadata and excludes hidden entries completely.
 const recent = rawAll.slice(0, 4);
 
 // Filter primary worlds for the museum wings
@@ -50,6 +50,13 @@ const primaryWorlds = worlds.filter(([slug]) => !['archive', 'me'].includes(slug
           </a>
         ))
       }
+      <a href="/hidden/" class="wing-door night">
+        <div class="wing-content">
+          <h3>🔒 Hidden</h3>
+          <p>Password-gated entries removed from public view.</p>
+        </div>
+        <div class="wing-meta">Enter passphrase →</div>
+      </a>
     </div>
   </section>
 

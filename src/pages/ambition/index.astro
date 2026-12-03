@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import AmbitionVault from '../../components/AmbitionVault.astro';
 import goals from '../../data/goals.json';
+import type { AmbitionVaultData } from '../../lib/ambition';
 ---
 <Base title="Ambition Vault · Raj's Corner">
-  <AmbitionVault seed={goals} />
+  <AmbitionVault seed={goals as AmbitionVaultData} />
 </Base>

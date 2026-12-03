@@ -4,9 +4,10 @@ export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { entries, placeSlug } from '../../lib/universe';
 import { filterVisibleEntries } from '../../lib/access-control/policy';
+import { isPasswordProtectedSlug } from '../../lib/storyLock';
 
 const session = Astro.locals.session ?? null;
-const rawAll = await entries();
+const rawAll = (await entries()).filter(e => !isPasswordProtectedSlug(e.id));
 const all = await filterVisibleEntries(rawAll, session);
 const groups = Object.groupBy(all, x => x.data.date?.getFullYear() ?? 'Someday');
 const sortedYears = Object.entries(groups).sort(([a],[b])=>b.localeCompare(a));
@@ -42,7 +43,6 @@ const dayMonth = (date?: Date) => date ? date.toLocaleDateString('en', { month: 
                 <div class="timeline-content">
                   <a href={`/entry/${e.id}/`} class="timeline-entry-title">{e.data.title} <span>→</span></a>
                   {e.data.description && <p class="timeline-entry-desc">{e.data.description}</p>}
-                  
                   {e.data.location && (
                     <a href={`/places/${placeSlug(e.data.location)}/`} class="timeline-location">
                       Coordinates: {e.data.location}

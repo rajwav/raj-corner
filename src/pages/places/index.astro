@@ -4,9 +4,10 @@ export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { entries, placeSlug } from '../../lib/universe';
 import { filterVisibleEntries } from '../../lib/access-control/policy';
+import { isPasswordProtectedSlug } from '../../lib/storyLock';
 
 const session = Astro.locals.session ?? null;
-const rawAll = await entries();
+const rawAll = (await entries()).filter(e => !isPasswordProtectedSlug(e.id));
 const all = await filterVisibleEntries(rawAll, session);
 
 const placesData = [...new Set(all.map(x=>x.data.location).filter(Boolean))].map(name => {

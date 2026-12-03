@@ -1,0 +1,370 @@
+---
+interface Props {
+  revealed: boolean;
+  redirectPath: string;
+  label?: string;
+}
+
+const { revealed, redirectPath, label = 'Unhide' } = Astro.props;
+---
+
+<div class="vault-unhide-wrap" data-vault-revealed={revealed ? 'true' : 'false'}>
+  {!revealed ? (
+    <button type="button" class="vault-unhide-trigger" id="vault-unhide-open">
+      <span aria-hidden="true">👁️</span> {label}
+    </button>
+  ) : (
+    <div class="vault-unhide-active-bar" id="vault-reveal-autolock">
+      <span>🔓 Hidden entries visible (auto-hides on tab switch or leave)</span>
+      <form method="POST" action="/api/story-lock" style="display:inline;">
+        <input type="hidden" name="action" value="hide" />
+        <input type="hidden" name="redirect" value={redirectPath} />
+        <button type="submit" class="vault-rehide-btn">🔒 Hide again</button>
+      </form>
+    </div>
+  )}
+</div>
+
+<dialog class="vault-unhide-dialog" id="vault-unhide-dialog" aria-labelledby="vault-unhide-title">
+  <form method="POST" action="/api/story-lock" class="vault-unhide-form" id="vault-unhide-form">
+    <input type="hidden" name="action" value="reveal" />
+    <input type="hidden" name="redirect" value={redirectPath} />
+
+    <div class="vault-unhide-head">
+      <div>
+        <span class="vault-unhide-kicker">🔒 MASTER PASSCODE REQUIRED</span>
+        <h3 id="vault-unhide-title">Unhide hidden people &amp; stories</h3>
+      </div>
+      <button type="button" class="vault-unhide-close" id="vault-unhide-close" aria-label="Close">×</button>
+    </div>
+
+    <p class="vault-unhide-note">
+      Enter the master unhide password to reveal hidden entries. Opening any hidden chapter afterward will still ask for its individual password.
+    </p>
+
+    <div class="vault-unhide-input-row">
+      <input
+        type="password"
+        name="password"
+        id="vault-unhide-input"
+        required
+        autocomplete="off"
+        placeholder="Enter master password"
+      />
+      <button type="button" class="vault-unhide-toggle" id="vault-unhide-toggle">Show</button>
+    </div>
+
+    <p class="vault-unhide-err" id="vault-unhide-err" role="alert" hidden></p>
+
+    <div class="vault-unhide-actions">
+      <button type="button" class="vault-unhide-cancel" id="vault-unhide-cancel">Cancel</button>
+      <button type="submit" class="vault-unhide-submit" id="vault-unhide-submit">Unhide →</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (() => {
+    const openBtn = document.getElementById('vault-unhide-open');
+    const dialog = document.getElementById('vault-unhide-dialog') as HTMLDialogElement | null;
+    const form = document.getElementById('vault-unhide-form') as HTMLFormElement | null;
+    const input = document.getElementById('vault-unhide-input') as HTMLInputElement | null;
+    const toggle = document.getElementById('vault-unhide-toggle') as HTMLButtonElement | null;
+    const closeBtn = document.getElementById('vault-unhide-close');
+    const cancelBtn = document.getElementById('vault-unhide-cancel');
+    const errEl = document.getElementById('vault-unhide-err');
+    const submitBtn = document.getElementById('vault-unhide-submit') as HTMLButtonElement | null;
+
+    openBtn?.addEventListener('click', () => {
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      }
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      if (toggle) toggle.textContent = 'Show';
+      dialog?.showModal();
+      setTimeout(() => input?.focus(), 40);
+    });
+
+    const closeModal = () => dialog?.close();
+    closeBtn?.addEventListener('click', closeModal);
+    cancelBtn?.addEventListener('click', closeModal);
+
+    toggle?.addEventListener('click', () => {
+      if (!input) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      toggle.textContent = showing ? 'Show' : 'Hide';
+      input.focus();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!input || !submitBtn) return;
+
+      const password = input.value;
+      const redirect = (form.elements.namedItem('redirect') as HTMLInputElement | null)?.value || window.location.pathname;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking…';
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      }
+
+      try {
+        const res = await fetch('/api/story-lock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reveal', password, redirect }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.revealed) {
+          window.location.href = redirect;
+          return;
+        }
+        if (errEl) {
+          errEl.textContent = data?.error || 'Incorrect master password.';
+          errEl.hidden = false;
+        }
+        input.select();
+      } catch {
+        form.submit();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Unhide →';
+      }
+    });
+
+    // Auto-hide revealed lists when switching tabs, blurring, leaving to non-entry URLs, or hitting back
+    const autolockBar = document.getElementById('vault-reveal-autolock');
+    if (autolockBar) {
+      let locked = false;
+      let navigatingToEntry = false;
+      const mountedAt = Date.now();
+
+      document.addEventListener('click', (e) => {
+        const anchor = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null;
+        if (!anchor) return;
+        try {
+          const destUrl = new URL(anchor.href, window.location.origin);
+          if (destUrl.origin === window.location.origin && destUrl.pathname.startsWith('/entry/')) {
+            navigatingToEntry = true;
+          }
+        } catch {
+          // ignore
+        }
+      }, true);
+
+      const sendHideBeacon = () => {
+        try {
+          const blob = new Blob([JSON.stringify({ action: 'hide' })], { type: 'application/json' });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/story-lock', blob);
+            return;
+          }
+          fetch('/api/story-lock', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'hide' }),
+            keepalive: true,
+          }).catch(() => {});
+        } catch {
+          // ignore
+        }
+      };
+
+      const hideImmediately = () => {
+        if (locked) return;
+        locked = true;
+        sendHideBeacon();
+        document.querySelectorAll('[data-hidden-secret-row="true"]').forEach(el => el.remove());
+        window.location.replace(window.location.pathname);
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (navigatingToEntry) return;
+        if (document.visibilityState !== 'visible') hideImmediately();
+      });
+
+      window.addEventListener('blur', () => {
+        if (navigatingToEntry || Date.now() - mountedAt < 350) return;
+        setTimeout(() => {
+          if (!navigatingToEntry && (!document.hasFocus() || document.visibilityState !== 'visible')) {
+            hideImmediately();
+          }
+        }, 60);
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (!navigatingToEntry) sendHideBeacon();
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (!navigatingToEntry) sendHideBeacon();
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) hideImmediately();
+      });
+    }
+  })();
+</script>
+
+<style>
+  .vault-unhide-wrap {
+    margin-top: 14px;
+  }
+  .vault-unhide-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: inherit;
+    font: 600 12px var(--mono, monospace);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .vault-unhide-trigger:hover {
+    border-color: #0ea5e9;
+    background: rgba(14, 165, 233, 0.1);
+  }
+  .vault-unhide-active-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.08);
+    font: 500 11.5px var(--mono, monospace);
+    color: #065f46;
+  }
+  .vault-rehide-btn {
+    padding: 4px 10px;
+    border: 1px solid rgba(15, 23, 42, 0.25);
+    border-radius: 6px;
+    background: #fff;
+    color: #0f172a;
+    font: 600 11px var(--mono, monospace);
+    cursor: pointer;
+  }
+  .vault-rehide-btn:hover {
+    background: #0f172a;
+    color: #fff;
+  }
+  .vault-unhide-dialog {
+    width: min(440px, calc(100% - 28px));
+    padding: 0;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 16px;
+    background: #0d111b;
+    color: #f8fafc;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  }
+  .vault-unhide-dialog::backdrop {
+    background: rgba(3, 6, 14, 0.72);
+    backdrop-filter: blur(6px);
+  }
+  .vault-unhide-form {
+    display: grid;
+    gap: 12px;
+    padding: 24px;
+  }
+  .vault-unhide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+  }
+  .vault-unhide-kicker {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #ffb873;
+    font: 600 10px "DM Mono", monospace;
+    letter-spacing: 0.08em;
+  }
+  .vault-unhide-head h3 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  .vault-unhide-close {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 50%;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .vault-unhide-note {
+    margin: 0;
+    color: #aeb7c8;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .vault-unhide-input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .vault-unhide-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 9px;
+    background: #060911;
+    color: #f8fafc;
+    font: 500 14px "DM Mono", monospace;
+    outline: none;
+  }
+  .vault-unhide-input-row input:focus {
+    border-color: #53e9ff;
+    box-shadow: 0 0 0 3px rgba(83, 233, 255, 0.2);
+  }
+  .vault-unhide-toggle {
+    padding: 0 12px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+    font: 600 11px "DM Mono", monospace;
+    cursor: pointer;
+  }
+  .vault-unhide-err {
+    margin: 0;
+    color: #fca5a5;
+    font-size: 12.5px;
+  }
+  .vault-unhide-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .vault-unhide-cancel {
+    padding: 9px 15px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 9px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .vault-unhide-submit {
+    padding: 9px 16px;
+    border: 1px solid #53e9ff;
+    border-radius: 9px;
+    background: #53e9ff;
+    color: #03151d;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

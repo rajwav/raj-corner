@@ -1,0 +1,138 @@
+---
+export const prerender = false;
+
+import Base from '../../layouts/Base.astro';
+import StoryPasswordGate from '../../components/StoryPasswordGate.astro';
+import VaultUnhideControl from '../../components/VaultUnhideControl.astro';
+import { entries, niceDate } from '../../lib/universe';
+import {
+  VAULT_HANDOFF_COOKIE,
+  VAULT_REVEAL_COOKIE,
+  consumeVaultRevealToken,
+  createVaultHandoffToken,
+  isPasswordProtectedSlug,
+} from '../../lib/storyLock';
+
+Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+Astro.response.headers.set('Pragma', 'no-cache');
+Astro.response.headers.set('Expires', '0');
+
+const revealed = consumeVaultRevealToken(Astro.cookies.get(VAULT_REVEAL_COOKIE)?.value);
+Astro.cookies.delete(VAULT_REVEAL_COOKIE, { path: '/' });
+
+if (revealed) {
+  Astro.cookies.set(VAULT_HANDOFF_COOKIE, createVaultHandoffToken(), {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: import.meta.env.PROD,
+  });
+}
+
+const rawAll = revealed ? await entries() : [];
+const hiddenEntries = revealed ? rawAll.filter(e => isPasswordProtectedSlug(e.id)) : [];
+const invalidAttempt = Astro.url.searchParams.get('hidden') === 'invalid';
+---
+
+<Base title={revealed ? "Hidden Wing · Raj's Corner" : "Locked Wing · Raj's Corner"}>
+  {!revealed ? (
+    <StoryPasswordGate
+      storyTitle="Hidden Wing"
+      storySlug="hidden-wing"
+      redirectPath="/hidden/"
+      mode="reveal"
+      initialInvalid={invalidAttempt}
+    />
+  ) : (
+    <section class="hidden-wing-page">
+      <header class="hidden-wing-head">
+        <p class="label">Restricted Wing</p>
+        <h1>Hidden Archive</h1>
+        <p class="lede">
+          These entries stay invisible from public listings. Each file still requires its own individual chapter password to open and auto-locks immediately when you leave or switch tabs.
+        </p>
+        <VaultUnhideControl revealed={true} redirectPath="/hidden/" />
+      </header>
+
+      <div class="hidden-wing-grid">
+        {hiddenEntries.map(entry => (
+          <a href={`/entry/${entry.id}/`} class="hidden-wing-card" data-hidden-secret-row="true">
+            <div class="hw-card-top">
+              <span>{entry.data.type.toUpperCase()}</span>
+              <span>{niceDate(entry.data.date)}</span>
+            </div>
+            <h2>{entry.data.title}</h2>
+            {entry.data.description && <p>{entry.data.description}</p>}
+            <div class="hw-card-foot">
+              <b>🔐 Enter chapter password →</b>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .hidden-wing-page {
+    width: min(980px, calc(100% - 40px));
+    margin: 60px auto 110px;
+  }
+  .hidden-wing-head {
+    margin-bottom: 34px;
+  }
+  .hidden-wing-head h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1;
+  }
+  .hidden-wing-head .lede {
+    max-width: 640px;
+    opacity: 0.78;
+    line-height: 1.65;
+  }
+  .hidden-wing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .hidden-wing-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+    background: rgba(15, 23, 42, 0.03);
+    transition: border-color 0.18s, transform 0.18s;
+  }
+  .hidden-wing-card:hover {
+    border-color: #0ea5e9;
+    transform: translateY(-2px);
+  }
+  .hw-card-top {
+    display: flex;
+    justify-content: space-between;
+    font: 600 11px var(--mono, monospace);
+    opacity: 0.65;
+  }
+  .hidden-wing-card h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .hidden-wing-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    opacity: 0.78;
+  }
+  .hw-card-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    font: 600 11.5px var(--mono, monospace);
+    color: #0284c7;
+  }
+</style>

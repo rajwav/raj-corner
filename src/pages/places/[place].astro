@@ -4,11 +4,12 @@ export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import { entries, niceDate, placeSlug } from '../../lib/universe';
 import { filterVisibleEntries } from '../../lib/access-control/policy';
+import { isPasswordProtectedSlug } from '../../lib/storyLock';
 
 const placeParam = Astro.params.place;
 const session = Astro.locals.session ?? null;
 
-const rawAll = await entries();
+const rawAll = (await entries()).filter(x => !isPasswordProtectedSlug(x.id));
 const all = await filterVisibleEntries(rawAll, session);
 
 // Find place matching the slug

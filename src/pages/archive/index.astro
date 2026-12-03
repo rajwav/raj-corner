@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import AccessGate from '../../components/AccessGate.astro';
 import { entries, placeSlug } from '../../lib/universe';
 import { evaluateAccess, filterVisibleEntries } from '../../lib/access-control/policy';
+import { isPasswordProtectedSlug } from '../../lib/storyLock';
 
 const session = Astro.locals.session ?? null;
 const pageAccess = await evaluateAccess({ path: '/archive' }, session);
@@ -13,8 +14,10 @@ if (!pageAccess.allowed) {
   Astro.response.status = pageAccess.reason === 'unauthenticated' ? 401 : 403;
 }
 
-const rawAll = await entries();
-const all = pageAccess.allowed ? await filterVisibleEntries(rawAll, session) : [];
+const rawAll = (await entries()).filter(e => !isPasswordProtectedSlug(e.id));
+const all = pageAccess.allowed
+  ? await filterVisibleEntries(rawAll, session)
+  : [];
 const byYear: Record<number, typeof all> = {};
 const noYear: typeof all = [];
 let earliestYear: number | null = null;

@@ -4,8 +4,16 @@ export const prerender = false;
 import Base from '../../layouts/Base.astro';
 import EntryList from '../../components/EntryList.astro';
 import AccessGate from '../../components/AccessGate.astro';
+import VaultUnhideControl from '../../components/VaultUnhideControl.astro';
 import { entries, worlds, entryWorld, niceDate, placeSlug } from '../../lib/universe';
 import { evaluateAccess, filterVisibleEntries, PUBLIC_WORLD_SLUGS } from '../../lib/access-control/policy';
+import {
+  VAULT_HANDOFF_COOKIE,
+  VAULT_REVEAL_COOKIE,
+  consumeVaultRevealToken,
+  createVaultHandoffToken,
+  isPasswordProtectedSlug,
+} from '../../lib/storyLock';
 import { buildLifeSections } from '../../lib/people';
 import {
   INTEREST_CATEGORIES,
@@ -27,7 +35,24 @@ if (!pageAccess.allowed) {
   Astro.response.status = pageAccess.reason === 'unauthenticated' ? 401 : 403;
 }
 
-const allEntries = await entries();
+let vaultRevealed = false;
+if (world === 'life') {
+  Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  Astro.response.headers.set('Pragma', 'no-cache');
+  Astro.response.headers.set('Expires', '0');
+  vaultRevealed = consumeVaultRevealToken(Astro.cookies.get(VAULT_REVEAL_COOKIE)?.value);
+  Astro.cookies.delete(VAULT_REVEAL_COOKIE, { path: '/' });
+  if (vaultRevealed) {
+    Astro.cookies.set(VAULT_HANDOFF_COOKIE, createVaultHandoffToken(), {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: import.meta.env.PROD,
+    });
+  }
+}
+
+const allEntries = (await entries()).filter(e => (world === 'life' && vaultRevealed) || !isPasswordProtectedSlug(e.id));
 const rawFound = allEntries.filter(entry => entryWorld(entry) === world);
 
 // For public world landing pages, show ALL entries in the listing so visitors
@@ -241,13 +266,17 @@ const gymRecords = world === 'interests' ? calculateGymRecords(gymEntries) : [];
       {/* 2. PEOPLE: Separate section independent of years */}
       <section class="life-era-block life-people-block">
         <h2 class="life-era-marker">People</h2>
+        <div style="margin-bottom: 16px;">
+          <VaultUnhideControl revealed={vaultRevealed} redirectPath="/world/life/" label="Unhide" />
+        </div>
         <div class="life-people-list">
           {lifeSections.people.map(({ person, events }) => {
             const isPersonAccessible = visibleEntryIds.has(person.id);
             const isPersonAbsPrivate = person.data.visibility === 'absolute_private';
+            const isSecretPerson = isPasswordProtectedSlug(person.id);
 
             return (
-              <div class="person-node">
+              <div class="person-node" data-hidden-secret-row={isSecretPerson ? 'true' : undefined}>
                 <div class="person-main">
                   {!isPersonAccessible ? (
                     <div class="person-locked-card">
@@ -262,13 +291,13 @@ const gymRecords = world === 'interests' ? calculateGymRecords(gymEntries) : [];
                   ) : (
                     <div class="person-card">
                       <a href={`/entry/${person.id}/`} class="person-name-link">
-                        <h3 class="person-name">{person.data.title}</h3>
+                        <h3 class="person-name">{isSecretPerson ? `🔐 ${person.data.title}` : person.data.title}</h3>
                       </a>
                       {person.data.location && (
                         <span class="person-location">{person.data.location}</span>
                       )}
                       <a href={`/entry/${person.id}/`} class="person-arrow" aria-label={`View ${person.data.title}`}>
-                        Enter profile →
+                        {isSecretPerson ? 'Enter password →' : 'Enter profile →'}
                       </a>
                     </div>
                   )}
@@ -280,9 +309,10 @@ const gymRecords = world === 'interests' ? calculateGymRecords(gymEntries) : [];
                       {events.map(event => {
                         const isEventAccessible = visibleEntryIds.has(event.id);
                         const isEventAbsPrivate = event.data.visibility === 'absolute_private';
+                        const isSecretEvent = isPasswordProtectedSlug(event.id);
 
                         return (
-                          <li class="person-event-item">
+                          <li class="person-event-item" data-hidden-secret-row={isSecretEvent ? 'true' : undefined}>
                             {!isEventAccessible ? (
                               <a href={`/entry/${event.id}/`} class="locked-entry-link" aria-label={`Private event: ${event.data.title}`}>
                                 <div class="locked-entry-inner">
@@ -293,7 +323,7 @@ const gymRecords = world === 'interests' ? calculateGymRecords(gymEntries) : [];
                               </a>
                             ) : (
                               <a href={`/entry/${event.id}/`} class="person-event-link">
-                                <span class="event-title">{event.data.title}</span>
+                                <span class="event-title">{isSecretEvent ? `🔐 ${event.data.title}` : event.data.title}</span>
                                 <span class="event-arrow">→</span>
                               </a>
                             )}
